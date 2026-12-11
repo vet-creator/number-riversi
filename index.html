@@ -1,0 +1,2247 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Number Reversi</title>
+<style>
+/* ---- Tailwind v4 互換: theme / preflight (使用範囲) ---------------------------------- */
+@layer theme, base, components, utilities;
+
+@layer theme {
+  :root, :host {
+    --font-sans: system-ui, -apple-system, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    --default-font-family: var(--font-sans);
+    --default-mono-font-family: var(--font-mono);
+  }
+}
+
+@layer base {
+  *, ::after, ::before, ::backdrop, ::file-selector-button {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    border: 0 solid;
+  }
+  html, :host {
+    line-height: 1.5;
+    -webkit-text-size-adjust: 100%;
+    tab-size: 4;
+    font-family: var(--default-font-family, ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji");
+    font-feature-settings: normal;
+    font-variation-settings: normal;
+    -webkit-tap-highlight-color: transparent;
+  }
+  h1, h2, h3, h4, h5, h6 { font-size: inherit; font-weight: inherit; }
+  b, strong { font-weight: bolder; }
+  ol, ul, menu { list-style: none; }
+  img, svg, video, canvas, audio, iframe, embed, object { display: block; vertical-align: middle; }
+  img, video { max-width: 100%; height: auto; }
+  button, input, select, optgroup, textarea, ::file-selector-button {
+    font: inherit;
+    font-feature-settings: inherit;
+    font-variation-settings: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    border-radius: 0;
+    background-color: transparent;
+    opacity: 1;
+  }
+  :-moz-focusring { outline: auto; }
+  [hidden]:where(:not([hidden="until-found"])) { display: none !important; }
+
+  /* ring / shadow の合成変数の初期値 */
+  *, ::before, ::after, ::backdrop {
+    --tw-shadow: 0 0 #0000;
+    --tw-inset-shadow: 0 0 #0000;
+    --tw-ring-shadow: 0 0 #0000;
+    --tw-inset-ring-shadow: 0 0 #0000;
+    --tw-ring-offset-width: 0px;
+    --tw-ring-offset-shadow: 0 0 #0000;
+    /* v4 は @property(inherits:false) で子孫へ継承させない。同じ効果を全要素への initial で実現 */
+    --tw-leading: initial;
+    --tw-duration: initial;
+    --tw-ring-inset: initial;
+    --tw-ring-color: initial;
+  }
+}
+
+@keyframes pulse { 50% { opacity: .5; } }
+
+/* ---- 使用ユーティリティ (Tailwind v4 互換の出力。同一プロパティの競合は v4 と同じ順序で解決) ---- */
+@layer utilities {
+  .flex{display:flex}
+  .grid{display:grid}
+  .hidden{display:none}
+  .absolute{position:absolute}
+  .fixed{position:fixed}
+  .relative{position:relative}
+  .inset-0{inset:0}
+  .top-0{top:0}
+  .top-\[-2px\]{top:-2px}
+  .right-1{right:.25rem}
+  .bottom-0{bottom:0}
+  .bottom-\[-2px\]{bottom:-2px}
+  .left-1\/2{left:50%}
+  .z-10{z-index:10}
+  .z-50{z-index:50}
+  .order-1{order:1}
+  .order-2{order:2}
+  .order-3{order:3}
+  .mx-auto{margin-inline:auto}
+  .mt-2{margin-top:.5rem}
+  .mt-4{margin-top:1rem}
+  .mt-6{margin-top:1.5rem}
+  .mb-1{margin-bottom:.25rem}
+  .mb-2{margin-bottom:.5rem}
+  .mb-3{margin-bottom:.75rem}
+  .mb-4{margin-bottom:1rem}
+  .mb-6{margin-bottom:1.5rem}
+  .mb-8{margin-bottom:2rem}
+  .ml-2{margin-left:.5rem}
+  .ml-auto{margin-left:auto}
+  .aspect-square{aspect-ratio:1/1}
+  .h-1{height:.25rem}
+  .h-1\.5{height:.375rem}
+  .h-2{height:.5rem}
+  .h-4{height:1rem}
+  .h-8{height:2rem}
+  .h-full{height:100%}
+  .max-h-\[90vh\]{max-height:90vh}
+  .max-h-\[200px\]{max-height:200px}
+  .min-h-screen{min-height:100vh}
+  .w-1{width:.25rem}
+  .w-1\.5{width:.375rem}
+  .w-4{width:1rem}
+  .w-5{width:1.25rem}
+  .w-8{width:2rem}
+  .w-full{width:100%}
+  .w-px{width:1px}
+  .max-w-2xl{max-width:42rem}
+  .max-w-\[500px\]{max-width:500px}
+  .max-w-\[1400px\]{max-width:1400px}
+  .max-w-md{max-width:28rem}
+  .min-w-\[60px\]{min-width:60px}
+  .flex-1{flex:1}
+  .flex-none{flex:none}
+  .flex-col{flex-direction:column}
+  .cursor-pointer{cursor:pointer}
+  .pointer-events-none{pointer-events:none}
+  .list-decimal{list-style-type:decimal}
+  .grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}
+  .grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grid-cols-5{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .grid-cols-6{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .grid-cols-\[16px_1fr\]{grid-template-columns:16px 1fr}
+  .grid-rows-6{grid-template-rows:repeat(6,minmax(0,1fr))}
+  .grid-rows-\[1fr_16px\]{grid-template-rows:1fr 16px}
+  .items-center{align-items:center}
+  .items-end{align-items:flex-end}
+  .items-start{align-items:flex-start}
+  .justify-between{justify-content:space-between}
+  .justify-center{justify-content:center}
+  .justify-end{justify-content:flex-end}
+  .justify-items-center{justify-items:center}
+  .gap-1{gap:.25rem}
+  .gap-1\.5{gap:.375rem}
+  .gap-2{gap:.5rem}
+  .gap-3{gap:.75rem}
+  .gap-4{gap:1rem}
+  .gap-6{gap:1.5rem}
+  :where(.space-y-2>:not(:last-child)){--tw-space-y-reverse:0;margin-block-start:calc(.5rem * var(--tw-space-y-reverse));margin-block-end:calc(.5rem * calc(1 - var(--tw-space-y-reverse)))}
+  :where(.space-y-3>:not(:last-child)){--tw-space-y-reverse:0;margin-block-start:calc(.75rem * var(--tw-space-y-reverse));margin-block-end:calc(.75rem * calc(1 - var(--tw-space-y-reverse)))}
+  :where(.space-y-6>:not(:last-child)){--tw-space-y-reverse:0;margin-block-start:calc(1.5rem * var(--tw-space-y-reverse));margin-block-end:calc(1.5rem * calc(1 - var(--tw-space-y-reverse)))}
+  .overflow-hidden{overflow:hidden}
+  .overflow-x-hidden{overflow-x:hidden}
+  .overflow-y-auto{overflow-y:auto}
+  .break-all{word-break:break-all}
+  .rounded-full{border-radius:9999px}
+  .rounded-sm{border-radius:.25rem}
+  .border{border-style:solid;border-width:1px}
+  .border-t{border-top-style:solid;border-top-width:1px}
+  .border-b{border-bottom-style:solid;border-bottom-width:1px}
+  .border-l-2{border-left-style:solid;border-left-width:2px}
+  .border-blue-500{border-color:oklch(62.3% 0.214 259.815)}
+  .border-blue-500\/50{border-color:oklch(62.3% 0.214 259.815 / 50%)}
+  .border-red-500{border-color:oklch(63.7% 0.237 25.331)}
+  .border-slate-400{border-color:oklch(70.4% 0.04 256.788)}
+  .border-slate-700{border-color:oklch(37.2% 0.044 257.287)}
+  .border-slate-800{border-color:oklch(27.9% 0.041 260.031)}
+  .border-slate-800\/50{border-color:oklch(27.9% 0.041 260.031 / 50%)}
+  .border-white{border-color:#fff}
+  .border-white\/5{border-color:rgb(255 255 255 / 5%)}
+  .border-white\/10{border-color:rgb(255 255 255 / 10%)}
+  .bg-\[\#0A0C0F\]{background-color:#0a0c0f}
+  .bg-\[\#0A0D13\]{background-color:#0a0d13}
+  .bg-\[\#0F1115\]{background-color:#0f1115}
+  .bg-\[\#0F1115\]\/80{background-color:rgb(15 17 21 / 80%)}
+  .bg-\[\#0F1115\]\/90{background-color:rgb(15 17 21 / 90%)}
+  .bg-\[\#111520\]{background-color:#111520}
+  .bg-\[\#161922\]{background-color:#161922}
+  .bg-blue-400{background-color:oklch(70.7% 0.165 254.624)}
+  .bg-blue-500\/20{background-color:oklch(62.3% 0.214 259.815 / 20%)}
+  .bg-blue-900\/20{background-color:oklch(37.9% 0.146 265.522 / 20%)}
+  .bg-red-500{background-color:oklch(63.7% 0.237 25.331)}
+  .bg-red-500\/10{background-color:oklch(63.7% 0.237 25.331 / 10%)}
+  .bg-red-600{background-color:oklch(57.7% 0.245 27.325)}
+  .bg-red-900{background-color:oklch(39.6% 0.141 25.723)}
+  .bg-slate-200{background-color:oklch(92.9% 0.013 255.508)}
+  .bg-slate-300{background-color:oklch(86.9% 0.022 252.894)}
+  .bg-slate-500{background-color:oklch(55.4% 0.046 257.417)}
+  .bg-slate-600{background-color:oklch(44.6% 0.043 257.281)}
+  .bg-slate-800{background-color:oklch(27.9% 0.041 260.031)}
+  .bg-slate-900\/50{background-color:oklch(20.8% 0.042 265.755 / 50%)}
+  .bg-transparent{background-color:transparent}
+  .bg-white{background-color:#fff}
+  .bg-white\/5{background-color:rgb(255 255 255 / 5%)}
+  .bg-white\/10{background-color:rgb(255 255 255 / 10%)}
+  .grayscale{filter:grayscale(100%)}
+  .p-1{padding:.25rem}
+  .p-2{padding:.5rem}
+  .p-3{padding:.75rem}
+  .p-4{padding:1rem}
+  .p-5{padding:1.25rem}
+  .p-6{padding:1.5rem}
+  .p-8{padding:2rem}
+  .px-2{padding-inline:.5rem}
+  .px-3{padding-inline:.75rem}
+  .px-4{padding-inline:1rem}
+  .px-6{padding-inline:1.5rem}
+  .py-1{padding-block:.25rem}
+  .py-1\.5{padding-block:.375rem}
+  .py-2{padding-block:.5rem}
+  .py-3{padding-block:.75rem}
+  .py-4{padding-block:1rem}
+  .pt-4{padding-top:1rem}
+  .pr-2{padding-right:.5rem}
+  .pb-2{padding-bottom:.5rem}
+  .pb-4{padding-bottom:1rem}
+  .pl-2{padding-left:.5rem}
+  .pl-4{padding-left:1rem}
+  .pl-5{padding-left:1.25rem}
+  .text-center{text-align:center}
+  .text-right{text-align:right}
+  .align-top{vertical-align:top}
+  .font-mono{font-family:var(--font-mono)}
+  .font-sans{font-family:var(--font-sans)}
+  .text-2xl{font-size:1.5rem;line-height:var(--tw-leading,calc(2 / 1.5))}
+  .text-4xl{font-size:2.25rem;line-height:var(--tw-leading,calc(2.5 / 2.25))}
+  .text-\[9px\]{font-size:9px}
+  .text-\[10px\]{font-size:10px}
+  .text-lg{font-size:1.125rem;line-height:var(--tw-leading,calc(1.75 / 1.125))}
+  .text-sm{font-size:.875rem;line-height:var(--tw-leading,calc(1.25 / .875))}
+  .text-xl{font-size:1.25rem;line-height:var(--tw-leading,calc(1.75 / 1.25))}
+  .text-xs{font-size:.75rem;line-height:var(--tw-leading,calc(1 / .75))}
+  .font-black{font-weight:900}
+  .font-bold{font-weight:700}
+  .font-light{font-weight:300}
+  .font-normal{font-weight:400}
+  .tracking-\[0\.2em\]{letter-spacing:0.2em}
+  .tracking-\[0\.3em\]{letter-spacing:0.3em}
+  .tracking-tighter{letter-spacing:-.05em}
+  .tracking-widest{letter-spacing:.1em}
+  .leading-relaxed{--tw-leading:1.625;line-height:1.625}
+  .uppercase{text-transform:uppercase}
+  .italic{font-style:italic}
+  .not-italic{font-style:normal}
+  .text-blue-400{color:oklch(70.7% 0.165 254.624)}
+  .text-blue-500{color:oklch(62.3% 0.214 259.815)}
+  .text-red-400{color:oklch(70.4% 0.191 22.216)}
+  .text-red-500{color:oklch(63.7% 0.237 25.331)}
+  .text-slate-200{color:oklch(92.9% 0.013 255.508)}
+  .text-slate-300{color:oklch(86.9% 0.022 252.894)}
+  .text-slate-400{color:oklch(70.4% 0.04 256.788)}
+  .text-slate-500{color:oklch(55.4% 0.046 257.417)}
+  .text-slate-600{color:oklch(44.6% 0.043 257.281)}
+  .text-slate-900{color:oklch(20.8% 0.042 265.755)}
+  .text-white{color:#fff}
+  .opacity-20{opacity:20%}
+  .opacity-40{opacity:40%}
+  .opacity-50{opacity:50%}
+  .opacity-80{opacity:80%}
+  .shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / .25);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}
+  .shadow-\[0_0_10px_rgba\(203\,213\,225\,0\.3\)\]{--tw-shadow:0 0 10px rgba(203,213,225,0.3);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}
+  .shadow-\[0_0_15px_rgba\(220\,38\,38\,0\.4\)\]{--tw-shadow:0 0 15px rgba(220,38,38,0.4);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}
+  .ring-inset{--tw-ring-inset:inset}
+  .ring-blue-400{--tw-ring-color:oklch(70.7% 0.165 254.624)}
+  .ring-blue-500{--tw-ring-color:oklch(62.3% 0.214 259.815)}
+  .ring-1{--tw-ring-shadow:var(--tw-ring-inset,) 0 0 0 calc(1px + var(--tw-ring-offset-width)) var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}
+  .ring-2{--tw-ring-shadow:var(--tw-ring-inset,) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}
+  .backdrop-blur-sm{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+  .transition-all{transition-property:all;transition-timing-function:var(--tw-ease,cubic-bezier(.4,0,.2,1));transition-duration:var(--tw-duration,.15s)}
+  .transition-colors{transition-property:color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,--tw-gradient-from,--tw-gradient-via,--tw-gradient-to;transition-timing-function:var(--tw-ease,cubic-bezier(.4,0,.2,1));transition-duration:var(--tw-duration,.15s)}
+  .transition-opacity{transition-property:opacity;transition-timing-function:var(--tw-ease,cubic-bezier(.4,0,.2,1));transition-duration:var(--tw-duration,.15s)}
+  .duration-300{--tw-duration:.3s;transition-duration:.3s}
+  .animate-pulse{animation:pulse 2s cubic-bezier(.4,0,.6,1) infinite}
+  @media (hover:hover){.hover\:border-blue-500\/30:hover{border-color:oklch(62.3% 0.214 259.815 / 30%)}}
+  @media (hover:hover){.hover\:border-slate-500:hover{border-color:oklch(55.4% 0.046 257.417)}}
+  @media (hover:hover){.hover\:border-slate-600:hover{border-color:oklch(44.6% 0.043 257.281)}}
+  @media (hover:hover){.hover\:bg-blue-400:hover{background-color:oklch(70.7% 0.165 254.624)}}
+  @media (hover:hover){.hover\:bg-blue-500\/10:hover{background-color:oklch(62.3% 0.214 259.815 / 10%)}}
+  @media (hover:hover){.hover\:text-slate-400:hover{color:oklch(70.4% 0.04 256.788)}}
+  @media (hover:hover){.hover\:text-white:hover{color:#fff}}
+  @media (width>=40rem){.sm\:text-2xl{font-size:1.5rem;line-height:var(--tw-leading,calc(2 / 1.5))}}
+  @media (width>=48rem){.md\:flex{display:flex}}
+  @media (width>=48rem){.md\:gap-12{gap:3rem}}
+  @media (width>=48rem){.md\:p-6{padding:1.5rem}}
+  @media (width>=48rem){.md\:px-4{padding-inline:1rem}}
+  @media (width>=48rem){.md\:px-6{padding-inline:1.5rem}}
+  @media (width>=48rem){.md\:text-2xl{font-size:1.5rem;line-height:var(--tw-leading,calc(2 / 1.5))}}
+  @media (width>=48rem){.md\:text-4xl{font-size:2.25rem;line-height:var(--tw-leading,calc(2.5 / 2.25))}}
+  @media (width>=64rem){.lg\:block{display:block}}
+  @media (width>=64rem){.lg\:order-1{order:1}}
+  @media (width>=64rem){.lg\:order-2{order:2}}
+  @media (width>=64rem){.lg\:order-3{order:3}}
+  @media (width>=64rem){.lg\:col-span-3{grid-column:span 3 / span 3}}
+  @media (width>=64rem){.lg\:col-span-6{grid-column:span 6 / span 6}}
+  @media (width>=64rem){.lg\:grid-cols-12{grid-template-columns:repeat(12,minmax(0,1fr))}}
+  @media (width>=64rem){.lg\:gap-8{gap:2rem}}
+  @media (width>=64rem){.lg\:text-3xl{font-size:1.875rem;line-height:var(--tw-leading,calc(2.25 / 1.875))}}
+}
+
+/* ---- 元 src/index.css ---------------------------------------------------------------- */
+body {
+  background-color: #050505;
+  color: #C7CFDB;
+  background-image: linear-gradient(rgba(79, 182, 217, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(79, 182, 217, 0.04) 1px, transparent 1px);
+  background-size: 34px 34px;
+}
+
+/* ---- 元 motion のアニメーション再現 (x- 接頭辞 = このファイル独自のクラス) ------------------------
+   --sp-* は app.js が motion の spring 設定から計算して設定する (linear() 曲線と所要時間)。 */
+@keyframes x-fade-in  { from { opacity: 0; } }
+@keyframes x-fade-out { to   { opacity: 0; } }
+@keyframes x-blur-in  { from { -webkit-backdrop-filter: blur(0px); backdrop-filter: blur(0px); } }
+@keyframes x-pop-scale { from { scale: .95; } }
+@keyframes x-scale-out { to   { scale: .95; } }
+@keyframes x-pop-y { from { translate: 0 10px; } }
+@keyframes x-msg-y { from { translate: 0 -10px; } }
+
+.x-msg       { animation: x-fade-in .3s cubic-bezier(.25, .1, .35, 1) both, x-msg-y var(--sp-y-d, .3s) var(--sp-y, ease-out) both; }
+.x-rule-bg   { animation: x-fade-in .3s cubic-bezier(.25, .1, .35, 1) both; }
+.x-rule-card { animation: x-fade-in .3s cubic-bezier(.25, .1, .35, 1) both, x-pop-scale var(--sp-scale-d, .2s) var(--sp-scale, ease-out) both; }
+.x-rule-bg.x-out   { animation: x-fade-out .3s cubic-bezier(.25, .1, .35, 1) forwards; }
+.x-rule-card.x-out { animation: x-fade-out .3s cubic-bezier(.25, .1, .35, 1) forwards, x-scale-out var(--sp-scale-d, .2s) var(--sp-scale, ease-out) forwards; }
+.x-res-bg    { -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+               animation: x-fade-in .3s cubic-bezier(.25, .1, .35, 1) both, x-blur-in .3s cubic-bezier(.25, .1, .35, 1) both; }
+.x-res-card  { animation: x-pop-scale var(--sp-scale-d, .2s) var(--sp-scale, ease-out) both, x-pop-y var(--sp-y-d, .3s) var(--sp-y, ease-out) both; }
+
+/* 連鎖の演出: その段階で反転するマスを一瞬強調して、どこから広がったか分かりやすくする */
+@keyframes x-wave {
+  from { box-shadow: inset 0 0 0 3px rgb(81 162 255 / .95), 0 0 16px rgb(81 162 255 / .75); }
+  to   { box-shadow: inset 0 0 0 0 rgb(81 162 255 / 0), 0 0 0 0 rgb(81 162 255 / 0); }
+}
+.x-wave { animation: x-wave .55s ease-out; }
+
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<!-- 探索エンジン (Web Worker の中身。Blob として起動される) -->
+<script id="worker-src" type="text/plain">
+'use strict';
+/* ---- 探索エンジン (PVS + Zobrist置換表 + MPC + 線形評価)。連鎖反転ルール対応版 ---- */
+const Engine = (() => {
+  const SZ = 6, NC = 36;
+  const NB = new Int8Array(NC * 4).fill(-1);
+  const DEG = new Uint8Array(NC);
+  for (let r = 0; r < SZ; r++) {
+    for (let c = 0; c < SZ; c++) {
+      const i = r * SZ + c;
+      let k = 0;
+      if (r > 0) NB[i * 4 + k++] = i - SZ;
+      if (r < SZ - 1) NB[i * 4 + k++] = i + SZ;
+      if (c > 0) NB[i * 4 + k++] = i - 1;
+      if (c < SZ - 1) NB[i * 4 + k++] = i + 1;
+      DEG[i] = k;
+    }
+  }
+  function checkWin(p, t) {
+    const even = (p & 1) === 0;
+    if (p === t) return even;
+    const mult = p % t === 0 || t % p === 0;
+    if (mult) return even ? p > t : p < t;
+    return even ? p < t : p > t;
+  }
+  const BEATS = new Uint8Array(100);
+  const BEATMASK = new Int32Array(10);
+  const BEATENBY = new Int32Array(10);
+  const BEATCNT = new Int32Array(10);
+  const FLIPPOW = new Int32Array(10);
+  for (let p = 1; p <= 9; p++) {
+    for (let t = 1; t <= 9; t++) {
+      if (checkWin(p, t)) {
+        BEATS[p * 10 + t] = 1;
+        BEATMASK[p] |= 1 << t;
+        BEATENBY[t] |= 1 << p;
+        BEATCNT[t]++;
+        FLIPPOW[p]++;
+      }
+    }
+  }
+  const POP = new Uint8Array(1024);
+  for (let i = 1; i < 1024; i++) POP[i] = POP[i >> 1] + (i & 1);
+  function mulberry32(a) {
+    return function() {
+      a |= 0;
+      a = a + 1831565813 | 0;
+      let t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return t ^ t >>> 14 | 0;
+    };
+  }
+  const _z = mulberry32(523618217);
+  const Z1C = new Int32Array(NC * 9 * 2), Z2C = new Int32Array(NC * 9 * 2);
+  for (let i = 0; i < Z1C.length; i++) {
+    Z1C[i] = _z();
+    Z2C[i] = _z();
+  }
+  const Z1I = new Int32Array(2 * 9 * 3), Z2I = new Int32Array(2 * 9 * 3);
+  for (let i = 0; i < Z1I.length; i++) {
+    Z1I[i] = _z();
+    Z2I[i] = _z();
+  }
+  const Z1T = _z(), Z2T = _z();
+  const Snum = new Int8Array(NC);
+  const Sown = new Int8Array(NC);
+  const Sinv = new Int8Array(20);
+  let Sturn = 0, Sempt = NC, Sh1 = 0, Sh2 = 0;
+  function setPosition(num, own, invRed, invBlack, turn) {
+    fsp = 0;
+    Sh1 = 0;
+    Sh2 = 0;
+    Sempt = 0;
+    for (let i = 0; i < NC; i++) {
+      const v = num[i] | 0;
+      Snum[i] = v;
+      Sown[i] = v ? own[i] | 0 : 0;
+      if (v) {
+        const ci = (i * 9 + v - 1) * 2 + Sown[i];
+        Sh1 ^= Z1C[ci];
+        Sh2 ^= Z2C[ci];
+      } else Sempt++;
+    }
+    for (let n = 1; n <= 9; n++) {
+      Sinv[n] = invRed[n] | 0;
+      Sinv[10 + n] = invBlack[n] | 0;
+      let ii = (0 * 9 + n - 1) * 3 + Sinv[n];
+      Sh1 ^= Z1I[ii];
+      Sh2 ^= Z2I[ii];
+      ii = (1 * 9 + n - 1) * 3 + Sinv[10 + n];
+      Sh1 ^= Z1I[ii];
+      Sh2 ^= Z2I[ii];
+    }
+    Sturn = turn | 0;
+    if (Sturn) {
+      Sh1 ^= Z1T;
+      Sh2 ^= Z2T;
+    }
+  }
+  /* ===================== 新ルール: 連鎖反転 =====================
+   * 置いたチップが勝つ隣接チップを反転 → 反転したチップは「置き直し」として同じ判定を連鎖。
+   * 1 ターン(1 処理)で反転済みのチップは再度反転しない。反転の可否は数字だけで決まる(色は無関係)。
+   * 置いたチップ自身は連鎖で反転しない(ORIGIN_IMMUNE)。
+   * ============================================================ */
+  const FLIPSTK = new Int8Array(2048);          // 反転したセルのスタック(undo 用)
+  let fsp = 0;
+  const _vis = new Int32Array(NC);
+  let _stamp = 0;
+  const _stk = new Int8Array(NC + 4);
+  let ORIGIN_IMMUNE = true;
+  let FEAT_CHAIN = false;
+  let WLD = true, DEFAULT_WLD = true;
+  let ORDER_MODE = 0, DEFAULT_ORDER = 0, DIRECT_EXACT = false, DEFAULT_DIRECT = false;   // 実験用                         // 評価特徴の「最終色の予測」に連鎖終局処理を使うか
+  function setRuleOptions(o) {
+    if (o.originImmune != null) ORIGIN_IMMUNE = !!o.originImmune;
+    if (o.featChain != null) FEAT_CHAIN = !!o.featChain;
+  }
+
+  function makeMove(cell, n) {
+    const me = Sturn;
+    Snum[cell] = n; Sown[cell] = me;
+    const ci = (cell * 9 + n - 1) * 2 + me;
+    Sh1 ^= Z1C[ci]; Sh2 ^= Z2C[ci];
+    const f0 = fsp;
+    _stamp = (_stamp + 1) | 0;
+    if (_stamp === 0) { _vis.fill(0); _stamp = 1; }
+    const stamp = _stamp;
+    if (ORIGIN_IMMUNE) _vis[cell] = stamp;
+    let sp = 0;
+    _stk[sp++] = cell;
+    while (sp > 0) {
+      const c = _stk[--sp], m = Snum[c], base = c * 4;
+      for (let k = 0; k < 4; k++) {
+        const nb = NB[base + k];
+        if (nb < 0) break;
+        if (_vis[nb] === stamp) continue;
+        const t = Snum[nb];
+        if (t && BEATS[m * 10 + t]) { _vis[nb] = stamp; FLIPSTK[fsp++] = nb; _stk[sp++] = nb; }
+      }
+    }
+    for (let q = f0; q < fsp; q++) {
+      const nb = FLIPSTK[q], t = Snum[nb], o = Sown[nb], b = (nb * 9 + t - 1) * 2;
+      Sh1 ^= Z1C[b + o] ^ Z1C[b + (o ^ 1)];
+      Sh2 ^= Z2C[b + o] ^ Z2C[b + (o ^ 1)];
+      Sown[nb] = o ^ 1;
+    }
+    const idx = me * 10 + n, c0 = Sinv[idx], ii = (me * 9 + n - 1) * 3;
+    Sh1 ^= Z1I[ii + c0] ^ Z1I[ii + c0 - 1];
+    Sh2 ^= Z2I[ii + c0] ^ Z2I[ii + c0 - 1];
+    Sinv[idx] = c0 - 1;
+    Sempt--; Sturn ^= 1; Sh1 ^= Z1T; Sh2 ^= Z2T;
+    return fsp - f0;                              // 反転数(undo に渡す)
+  }
+  function undoMove(cell, n, cnt) {
+    for (let q = fsp - cnt; q < fsp; q++) {
+      const nb = FLIPSTK[q], t = Snum[nb], o = Sown[nb], b = (nb * 9 + t - 1) * 2;
+      Sh1 ^= Z1C[b + o] ^ Z1C[b + (o ^ 1)];
+      Sh2 ^= Z2C[b + o] ^ Z2C[b + (o ^ 1)];
+      Sown[nb] = o ^ 1;
+    }
+    fsp -= cnt;
+    Sturn ^= 1; Sh1 ^= Z1T; Sh2 ^= Z2T;
+    const me = Sturn;
+    Sempt++;
+    const idx = me * 10 + n, c0 = Sinv[idx], ii = (me * 9 + n - 1) * 3;
+    Sh1 ^= Z1I[ii + c0] ^ Z1I[ii + c0 + 1];
+    Sh2 ^= Z2I[ii + c0] ^ Z2I[ii + c0 + 1];
+    Sinv[idx] = c0 + 1;
+    const ci = (cell * 9 + n - 1) * 2 + me;
+    Sh1 ^= Z1C[ci]; Sh2 ^= Z2C[ci];
+    Snum[cell] = 0; Sown[cell] = 0;
+  }
+
+  // init の各セルを起点に、勝つ隣接チップへ連鎖。out = 反転するセル全体(起点を含む)。起点は再反転しない。
+  const _r1 = new Uint8Array(NC), _r2 = new Uint8Array(NC), _two = new Uint8Array(NC);
+  function chainFrom(init, out) {
+    let sp = 0;
+    for (let i = 0; i < NC; i++) { out[i] = init[i]; if (init[i]) _stk[sp++] = i; }
+    while (sp > 0) {
+      const c = _stk[--sp], m = Snum[c], base = c * 4;
+      for (let k = 0; k < 4; k++) {
+        const nb = NB[base + k]; if (nb < 0) break;
+        if (out[nb]) continue;
+        const t = Snum[nb];
+        if (t && BEATS[m * 10 + t]) { out[nb] = 1; _stk[sp++] = nb; }
+      }
+    }
+  }
+
+  const _det = new Uint8Array(NC);
+  function finalDiff() {
+    _det.fill(0);
+    for (let i = 0; i < NC; i++) {
+      if (Snum[i] !== 1) continue;
+      const base = i * 4;
+      let mask = 1 << 1, dup = false;
+      for (let k = 0; k < 4; k++) {
+        const nb = NB[base + k]; if (nb < 0) break;
+        const b = 1 << Snum[nb];
+        if (mask & b) { dup = true; break; }
+        mask |= b;
+      }
+      if (dup) continue;
+      _det[i] = 1;
+      for (let k = 0; k < 4; k++) { const nb = NB[base + k]; if (nb < 0) break; _det[nb] = 1; }
+    }
+    chainFrom(_det, _r1);                         // NODE_1 (1 の周囲) + 連鎖
+    for (let i = 0; i < NC; i++) _two[i] = Snum[i] === 2 ? 1 : 0;
+    chainFrom(_two, _r2);                         // NODE_2 (全ての 2) + 連鎖
+    let red = 0;
+    for (let i = 0; i < NC; i++) {
+      if ((Sown[i] ^ _r1[i] ^ _r2[i]) === 0) red++;
+    }
+    return red - (NC - red);
+  }
+  const WINB = 3e4;
+  function terminalScore() {
+    const d = finalDiff();
+    const s = (d >= 0 ? WINB : -WINB) + d * 100;
+    return Sturn === 0 ? s : -s;
+  }
+  const NF = 48, NF0 = 28, NPH = 9;   // 0..27: 従来の特徴 / 28..47: 連鎖を意識した追加特徴
+  const _emptyNb = new Uint8Array(NC);
+  const _fin = new Int8Array(NC);
+  const _dead1 = new Uint8Array(NC);
+  const _pendCell = new Int32Array(NC), _pendM = new Int32Array(NC);
+  const FBUF = new Float64Array(NF);
+  function computeFeatures(F) {
+    for (let i = 0; i < NF; i++) F[i] = 0;
+    _det.fill(0);
+    _dead1.fill(0);
+    let pn = 0;
+    for (let i = 0; i < NC; i++) {
+      const base = i * 4;
+      let e = 0;
+      for (let k = 0; k < 4; k++) {
+        const nb = NB[base + k];
+        if (nb < 0) break;
+        if (!Snum[nb]) e++;
+      }
+      _emptyNb[i] = e;
+    }
+    for (let i = 0; i < NC; i++) {
+      if (Snum[i] !== 1) continue;
+      const base = i * 4;
+      let mask = 1 << 1, dup = false, m = 0;
+      for (let k = 0; k < 4; k++) {
+        const nb = NB[base + k];
+        if (nb < 0) break;
+        const v = Snum[nb];
+        if (!v) {
+          m++;
+          continue;
+        }
+        const b = 1 << v;
+        if (mask & b) {
+          dup = true;
+          break;
+        }
+        mask |= b;
+      }
+      if (dup) {
+        _dead1[i] = 1;
+        continue;
+      }
+      if (m === 0) {
+        _det[i] = 1;
+        for (let k = 0; k < 4; k++) {
+          const nb = NB[base + k];
+          if (nb < 0) break;
+          _det[nb] = 1;
+        }
+      } else {
+        _pendCell[pn] = i;
+        _pendM[pn] = m;
+        pn++;
+      }
+    }
+    if (FEAT_CHAIN) {
+      chainFrom(_det, _r1);
+      for (let i = 0; i < NC; i++) _two[i] = Snum[i] === 2 ? 1 : 0;
+      chainFrom(_two, _r2);
+      for (let i = 0; i < NC; i++) _fin[i] = Snum[i] ? Sown[i] ^ _r1[i] ^ _r2[i] : -1;
+    } else {
+      for (let i = 0; i < NC; i++) {
+        _fin[i] = Snum[i] ? Sown[i] ^ _det[i] ^ (Snum[i] === 2 ? 1 : 0) : -1;
+      }
+    }
+    let pmR = 0, pmB = 0;
+    for (let n = 1; n <= 9; n++) {
+      if (Sinv[n]) pmR |= 1 << n;
+      if (Sinv[10 + n]) pmB |= 1 << n;
+    }
+    for (let i = 0; i < NC; i++) {
+      const v = Snum[i];
+      if (!v) continue;
+      const f = _fin[i], sgn = f === 0 ? 1 : -1, e = _emptyNb[i];
+      if (e === 0) F[0] += sgn;
+      else {
+        const foMask = (f ^ 1) === 0 ? pmR : pmB;
+        const threat = POP[foMask & BEATENBY[v]];
+        if (threat === 0) F[1] += sgn;
+        else {
+          F[1 + e] += sgn;
+          F[6] += sgn * e * threat * 0.25;
+        }
+      }
+      const d = DEG[i];
+      if (d === 2) F[7] += sgn;
+      else if (d === 3) F[8] += sgn;
+      if (v === 1 && _dead1[i]) F[9] += sgn;
+    }
+    for (let q = 0; q < pn; q++) {
+      const i = _pendCell[q], m = _pendM[q], base = i * 4;
+      let swing = _fin[i] === 0 ? -1 : 1;
+      for (let k = 0; k < 4; k++) {
+        const nb = NB[base + k];
+        if (nb < 0) break;
+        if (!Snum[nb]) continue;
+        swing += _fin[nb] === 0 ? -1 : 1;
+      }
+      F[9 + m] += swing;
+    }
+    let bestR = 0, bestB = 0, sumR = 0, sumB = 0, cntR = 0, cntB = 0;
+    for (let i = 0; i < NC; i++) {
+      if (Snum[i]) continue;
+      const base = i * 4;
+      let mR = 0, mB = 0;
+      for (let k = 0; k < 4; k++) {
+        const nb = NB[base + k];
+        if (nb < 0) break;
+        const v = Snum[nb];
+        if (!v) continue;
+        if (_fin[nb] === 0) mR |= 1 << v;
+        else mB |= 1 << v;
+      }
+      if (!(mR | mB)) continue;
+      let gR = -9, gB = -9;
+      for (let n = 1; n <= 9; n++) {
+        const bm = BEATMASK[n];
+        if (Sinv[n]) {
+          const g = POP[mB & bm] - POP[mR & bm];
+          if (g > gR) gR = g;
+        }
+        if (Sinv[10 + n]) {
+          const g = POP[mR & bm] - POP[mB & bm];
+          if (g > gB) gB = g;
+        }
+      }
+      if (gR > bestR) bestR = gR;
+      if (gB > bestB) bestB = gB;
+      if (gR > 0) {
+        sumR += gR;
+        if (gR >= 2) cntR++;
+      }
+      if (gB > 0) {
+        sumB += gB;
+        if (gB >= 2) cntB++;
+      }
+    }
+    F[14] = bestR - bestB;
+    F[15] = (sumR - sumB) * 0.25;
+    F[16] = cntR - cntB;
+    for (let n = 1; n <= 9; n++) F[16 + n] = Sinv[n] - Sinv[10 + n];
+    F[26] = Sturn === 0 ? 1 : -1;
+    F[27] = 1;
+    extraFeatures(F, pmR, pmB);
+  }
+
+  /* ---- 追加特徴 (連鎖反転ルール用) ----------------------------------------------------------
+   * 連鎖では「どのチップが将来の配置で反転しうるか」が重要。空きマスに隣接し、手持ちの数字で攻撃できるチップを起点に、
+   * 勝ち関係をたどって連鎖で届く範囲 V を求める。V に入らないチップは、盤面が変わらない限り反転しない(安定)。
+   *   F[28..30] 全員の手持ちでの V:  (赤-黒 in V), (赤-黒 not in V), |V|
+   *   F[31..34] 手持ち別の V:  赤 in V赤手, 黒 in V赤手, 赤 in V黒手, 黒 in V黒手
+   *   F[35..43] 数字 1..9 ごとの 赤-黒 の枚数差
+   *   F[44..47] 隣接する勝ち関係(辺)の数: 赤→黒, 黒→赤, 赤→赤, 黒→黒
+   * ----------------------------------------------------------------------------------------- */
+  const _seed = new Uint8Array(NC), _vA = new Uint8Array(NC), _vR = new Uint8Array(NC), _vB = new Uint8Array(NC);
+  function seedsFor(hand, out) {
+    for (let i = 0; i < NC; i++) {
+      const v = Snum[i];
+      out[i] = (v && _emptyNb[i] > 0 && (hand & BEATENBY[v]) !== 0) ? 1 : 0;
+    }
+  }
+  function extraFeatures(F, pmR, pmB) {
+    seedsFor(pmR | pmB, _seed); chainFrom(_seed, _vA);
+    seedsFor(pmR, _seed); chainFrom(_seed, _vR);
+    seedsFor(pmB, _seed); chainFrom(_seed, _vB);
+    for (let k = 28; k < NF; k++) F[k] = 0;
+    let a0 = 0, a1 = 0, a2 = 0, rR = 0, bR = 0, rB = 0, bB = 0, erb = 0, ebr = 0, err = 0, ebb = 0;
+    for (let i = 0; i < NC; i++) {
+      const v = Snum[i]; if (!v) continue;
+      const red = Sown[i] === 0, sg = red ? 1 : -1;
+      if (_vA[i]) { a2++; a0 += sg; } else a1 += sg;
+      if (_vR[i]) { if (red) rR++; else bR++; }
+      if (_vB[i]) { if (red) rB++; else bB++; }
+      F[34 + v] += sg;
+      const base = i * 4;
+      for (let k = 0; k < 4; k++) {
+        const nb = NB[base + k]; if (nb < 0) break;
+        const t = Snum[nb];
+        if (t && BEATS[v * 10 + t]) {
+          const tr = Sown[nb] === 0;
+          if (red) { if (tr) err++; else erb++; } else { if (tr) ebr++; else ebb++; }
+        }
+      }
+    }
+    F[28] = a0; F[29] = a1; F[30] = a2; F[31] = rR; F[32] = bR; F[33] = rB; F[34] = bB;
+    F[44] = erb; F[45] = ebr; F[46] = err; F[47] = ebb;
+  }
+  let W = new Float64Array(NPH * NF);
+  function setWeights(arr) {
+    if (arr.length === NPH * NF0) {                 // 旧形式(28特徴)の重みは、追加特徴を 0 として読み込む
+      W = new Float64Array(NPH * NF);
+      for (let p = 0; p < NPH; p++) for (let k = 0; k < NF0; k++) W[p * NF + k] = arr[p * NF0 + k];
+    } else W = Float64Array.from(arr);
+  }
+  const EVAL_CAP = 12e3;
+  function phaseOf(empt) {
+    let ph = NC - empt >> 2;
+    if (ph > NPH - 1) ph = NPH - 1;
+    return ph;
+  }
+  function evaluate() {
+    computeFeatures(FBUF);
+    const o = phaseOf(Sempt) * NF;
+    let s = 0;
+    for (let k = 0; k < NF; k++) s += W[o + k] * FBUF[k];
+    if (s > EVAL_CAP) s = EVAL_CAP;
+    else if (s < -EVAL_CAP) s = -EVAL_CAP;
+    s = s | 0;
+    return Sturn === 0 ? s : -s;
+  }
+  const TT_BITS = 21, TT_SIZE = 1 << TT_BITS, TT_MASK = TT_SIZE - 2;
+  const ttLock = new Int32Array(TT_SIZE);
+  const ttScore = new Int32Array(TT_SIZE);
+  const ttMove = new Int16Array(TT_SIZE);
+  const ttMeta = new Int32Array(TT_SIZE);
+  let ttAge = 1;
+  function ttClear() {
+    ttLock.fill(0);
+    ttMeta.fill(0);
+    ttAge = 1;
+  }
+  function ttProbe() {
+    const i0 = Sh1 & TT_MASK;
+    if (ttLock[i0] === Sh2 && ttMeta[i0]) return i0;
+    const i1 = i0 + 1;
+    if (ttLock[i1] === Sh2 && ttMeta[i1]) return i1;
+    return -1;
+  }
+  function ttStore(depth, flag, score, move) {
+    const i0 = Sh1 & TT_MASK, i1 = i0 + 1;
+    let slot;
+    const m0 = ttMeta[i0];
+    const age0 = m0 >> 16, d0 = m0 & 255;
+    if (ttLock[i0] === Sh2 || age0 !== ttAge || d0 <= depth) slot = i0;
+    else slot = i1;
+    ttLock[slot] = Sh2;
+    ttScore[slot] = score;
+    ttMove[slot] = move;
+    ttMeta[slot] = ttAge << 16 | flag << 8 | depth & 255;
+  }
+  const MAXPLY = 42, MAXMV = 324;
+  const mvBuf = new Int32Array(MAXPLY * MAXMV);
+  const scBuf = new Int32Array(MAXPLY * MAXMV);
+  const killer = new Int32Array(MAXPLY * 2);
+  const history = new Int32Array(2 * 400);
+  const counter = new Int32Array(2 * 400);
+  function inOctant(cell) {
+    const r = cell / SZ | 0, c = cell % SZ;
+    return r <= 2 && c <= 2 && c >= r;
+  }
+  // 候補手 (cell, n) を置いたときの連鎖反転による 色の純増(相手チップ+1 / 自分チップ-1)
+  function chainGain(cell, n, me) {
+    _stamp = (_stamp + 1) | 0;
+    if (_stamp === 0) { _vis.fill(0); _stamp = 1; }
+    const stamp = _stamp;
+    _vis[cell] = stamp;
+    let gain = 0, sp = 0;
+    const b0 = cell * 4;
+    for (let k = 0; k < 4; k++) {
+      const nb = NB[b0 + k]; if (nb < 0) break;
+      const t = Snum[nb];
+      if (t && _vis[nb] !== stamp && BEATS[n * 10 + t]) { _vis[nb] = stamp; gain += Sown[nb] === me ? -1 : 1; _stk[sp++] = nb; }
+    }
+    while (sp > 0) {
+      const c = _stk[--sp], m = Snum[c], base = c * 4;
+      for (let k = 0; k < 4; k++) {
+        const nb = NB[base + k]; if (nb < 0) break;
+        if (_vis[nb] === stamp) continue;
+        const t = Snum[nb];
+        if (t && BEATS[m * 10 + t]) { _vis[nb] = stamp; gain += Sown[nb] === me ? -1 : 1; _stk[sp++] = nb; }
+      }
+    }
+    return gain;
+  }
+  function genMoves(ply, ttMv, prevMove) {
+    const off = ply * MAXMV;
+    const me = Sturn, opp = me ^ 1;
+    const invMe = me * 10, invOp = opp * 10;
+    const firstMove = Sempt === NC;
+    const hi = me * 400, ci = opp * 400;
+    let cnt = 0;
+    for (let cell = 0; cell < NC; cell++) {
+      if (Snum[cell]) continue;
+      if (firstMove && !inOctant(cell)) continue;
+      const base = cell * 4;
+      let e = 0, mMine = 0, mOpp = 0;
+      for (let k = 0; k < 4; k++) {
+        const nb = NB[base + k];
+        if (nb < 0) break;
+        const v = Snum[nb];
+        if (!v) {
+          e++;
+          continue;
+        }
+        if (Sown[nb] === me) mMine |= 1 << v;
+        else mOpp |= 1 << v;
+      }
+      for (let n = 1; n <= 9; n++) {
+        if (!Sinv[invMe + n]) continue;
+        const bm = BEATMASK[n];
+        let sc = POP[mOpp & bm] * 26 - POP[mMine & bm] * 24;
+        let th = 0;
+        const eb = BEATENBY[n];
+        for (let x = 1; x <= 9; x++) if (eb >> x & 1) {
+          if (Sinv[invOp + x]) th++;
+        }
+        sc -= e * th * 2;
+        if (n === 2) sc -= 22;
+        if (n === 1) sc -= e === 0 ? 0 : 4;
+        if (ORDER_MODE === 1) sc = 0;
+        else if (ORDER_MODE === 2) sc = chainGain(cell, n, me) * 64;
+        const mv = cell << 4 | n;
+        sc += history[hi + cell * 10 + n] >> 6;
+        if (mv === ttMv) sc = 1 << 26;
+        else if (mv === killer[ply * 2]) sc += 900;
+        else if (mv === killer[ply * 2 + 1]) sc += 600;
+        else if (prevMove > 0 && counter[ci + (prevMove >> 4) * 10 + (prevMove & 15)] === mv) sc += 450;
+        mvBuf[off + cnt] = mv;
+        scBuf[off + cnt] = sc;
+        cnt++;
+      }
+    }
+    return cnt;
+  }
+  function pickMove(off, i, cnt) {
+    let best = i;
+    for (let j = i + 1; j < cnt; j++) if (scBuf[off + j] > scBuf[off + best]) best = j;
+    if (best !== i) {
+      const m = mvBuf[off + i];
+      mvBuf[off + i] = mvBuf[off + best];
+      mvBuf[off + best] = m;
+      const s = scBuf[off + i];
+      scBuf[off + i] = scBuf[off + best];
+      scBuf[off + best] = s;
+    }
+  }
+  const INF = 1 << 28;
+  let nodes = 0, deadline = 0, useTime = true;
+  const now = () => performance.now();
+  const pvTab = new Int32Array(MAXPLY * MAXPLY);
+  const pvLen = new Int32Array(MAXPLY);
+  let MPC = null;
+  let MPC_T = 1.6;
+  let mpcEnabled = true;
+  function setMPC(tbl, t) {
+    MPC = tbl;
+    if (t != null) MPC_T = t;
+  }
+  let selectivity = 1;
+  let pureMode = false;
+  function capFor(depth, empt) {
+    if (empt <= 12) return 999;
+    if (depth >= 7) return 34;
+    if (depth === 6) return 30;
+    if (depth === 5) return 26;
+    if (depth === 4) return 22;
+    if (depth === 3) return 16;
+    if (depth === 2) return 12;
+    return 10;
+  }
+  function checkTime() {
+    if ((++nodes & 1023) === 0) {
+      if (useTime && now() > deadline) throw new Error("TIMEOUT");
+    }
+  }
+  function pvs(depth, alpha, beta, ply, prevMove, isPV) {
+    checkTime();
+    if (Sempt === 0) return terminalScore();
+    if (depth <= 0) return evaluate();
+    if (isPV) pvLen[ply] = 0;
+    const exact = depth >= Sempt;
+    const alpha0 = alpha;
+    let ttMv = 0;
+    const ti = pureMode ? -1 : ttProbe();
+    if (ti >= 0) {
+      const meta = ttMeta[ti], d = meta & 255, fl = meta >> 8 & 255;
+      ttMv = ttMove[ti];
+      if (d >= depth && !isPV) {
+        const s = ttScore[ti];
+        if (fl === 0) return s;
+        if (fl === 1) {
+          if (s >= beta) return s;
+        } else if (s <= alpha) return s;
+      }
+    }
+    let evalHere = 0, haveEval = false;
+    if (!isPV && !exact && depth <= 3 && Math.abs(beta) < WINB) {
+      evalHere = evaluate();
+      haveEval = true;
+      const margin = depth === 1 ? 340 : depth === 2 ? 640 : 1e3;
+      if (evalHere - margin >= beta && selectivity > 0) return evalHere - margin;
+      if (evalHere + margin <= alpha && selectivity > 0 && depth <= 2) return evalHere + margin;
+    }
+    if (mpcEnabled && selectivity > 0 && !isPV && !exact && MPC && depth < MPC.length && MPC[depth]) {
+      const p = MPC[depth];
+      if (Math.abs(alpha) < WINB && Math.abs(beta) < WINB) {
+        const t = MPC_T * (selectivity >= 2 ? 0.75 : 1);
+        const hi = (beta - p.b + t * p.s) / p.a;
+        if (hi < WINB) {
+          const b1 = Math.round(hi);
+          if (pvs(p.d2, b1 - 1, b1, ply, prevMove, false) >= b1) return beta;
+        }
+        const lo = (alpha - p.b - t * p.s) / p.a;
+        if (lo > -WINB) {
+          const b2 = Math.round(lo);
+          if (pvs(p.d2, b2, b2 + 1, ply, prevMove, false) <= b2) return alpha;
+        }
+      }
+    }
+    if (!ttMv && isPV && depth >= 5 && !pureMode) {
+      pvs(depth - 2, alpha, beta, ply, prevMove, true);
+      const t2 = ttProbe();
+      if (t2 >= 0) ttMv = ttMove[t2];
+    }
+    const off = ply * MAXMV;
+    const cnt = genMoves(ply, ttMv, prevMove);
+    if (cnt === 0) return evaluate();
+    const cap = exact || selectivity === 0 ? 999 : capFor(depth, Sempt);
+    const lim = cnt < cap ? cnt : cap;
+    let best = -INF;
+    const me = Sturn;
+    let bestMv = 0;
+    for (let i = 0; i < lim; i++) {
+      pickMove(off, i, cnt);
+      const mv = mvBuf[off + i], cell = mv >> 4, n = mv & 15;
+      const sc = scBuf[off + i];
+      if (!exact && !isPV && depth <= 2 && i >= 6 && best > -INF && selectivity > 0) {
+        if (!haveEval) {
+          evalHere = evaluate();
+          haveEval = true;
+        }
+        if (evalHere + 260 * depth + sc <= alpha) continue;
+      }
+      const fm = makeMove(cell, n);
+      let v;
+      try {
+        let red = 0;
+        if (!exact && depth >= 3 && i >= 3 && sc < 900 && selectivity > 0) {
+          red = i >= 12 ? 2 : 1;
+          if (depth <= 4) red = 1;
+          if (red >= depth) red = depth - 1;
+        }
+        if (i === 0) {
+          v = -pvs(depth - 1, -beta, -alpha, ply + 1, mv, isPV);
+        } else {
+          v = -pvs(depth - 1 - red, -alpha - 1, -alpha, ply + 1, mv, false);
+          if (v > alpha && red > 0) v = -pvs(depth - 1, -alpha - 1, -alpha, ply + 1, mv, false);
+          if (v > alpha && v < beta) v = -pvs(depth - 1, -beta, -alpha, ply + 1, mv, isPV);
+        }
+      } finally {
+        undoMove(cell, n, fm);
+      }
+      if (v > best) {
+        best = v;
+        bestMv = mv;
+        if (v > alpha) {
+          alpha = v;
+          if (isPV) {
+            pvTab[ply * MAXPLY] = mv;
+            const cl = pvLen[ply + 1];
+            for (let k = 0; k < cl; k++) pvTab[ply * MAXPLY + 1 + k] = pvTab[(ply + 1) * MAXPLY + k];
+            pvLen[ply] = cl + 1;
+          }
+          if (alpha >= beta) {
+            if (mv !== killer[ply * 2]) {
+              killer[ply * 2 + 1] = killer[ply * 2];
+              killer[ply * 2] = mv;
+            }
+            history[me * 400 + cell * 10 + n] += depth * depth;
+            if (prevMove > 0) counter[(me ^ 1) * 400 + (prevMove >> 4) * 10 + (prevMove & 15)] = mv;
+            break;
+          }
+        }
+      }
+    }
+    const flag = best <= alpha0 ? 2 : best >= beta ? 1 : 0;
+    if (!pureMode) ttStore(depth, flag, best, bestMv);
+    return best;
+  }
+  const rootMv = new Int32Array(MAXMV);
+  const rootSc = new Int32Array(MAXMV);
+  let rootCnt = 0;
+  function genRoot() {
+    rootCnt = genMoves(0, 0, 0);
+    for (let i = 0; i < rootCnt; i++) {
+      rootMv[i] = mvBuf[i];
+      rootSc[i] = scBuf[i];
+    }
+    for (let i = 0; i < rootCnt; i++) {
+      let b = i;
+      for (let j = i + 1; j < rootCnt; j++) if (rootSc[j] > rootSc[b]) b = j;
+      if (b !== i) {
+        const m = rootMv[i];
+        rootMv[i] = rootMv[b];
+        rootMv[b] = m;
+        const s = rootSc[i];
+        rootSc[i] = rootSc[b];
+        rootSc[b] = s;
+      }
+    }
+  }
+  function pvString() {
+    const out = [];
+    for (let k = 0; k < pvLen[0]; k++) {
+      const mv = pvTab[k], cell = mv >> 4;
+      out.push({ r: cell / SZ | 0, c: cell % SZ, n: mv & 15 });
+    }
+    return out;
+  }
+  function think(opts) {
+    opts = opts || {};
+    const tMs = opts.timeMs == null ? 2e3 : opts.timeMs;
+    const maxDepth = opts.maxDepth == null ? 40 : opts.maxDepth;
+    useTime = !(opts.timeMs == null && opts.maxDepth != null);
+    selectivity = opts.selectivity == null ? 1 : opts.selectivity;
+    ORDER_MODE = opts.orderMode == null ? DEFAULT_ORDER : opts.orderMode;
+    DIRECT_EXACT = opts.directExact == null ? DEFAULT_DIRECT : !!opts.directExact;
+    WLD = opts.wld == null ? DEFAULT_WLD : !!opts.wld;
+    nodes = 0;
+    deadline = now() + Math.max(30, tMs);
+    if (!opts.keepTT) ttClear();
+    else {
+      ttAge = ttAge + 1 & 32767;
+      if (!ttAge) ttAge = 1;
+    }
+    history.fill(0);
+    counter.fill(0);
+    killer.fill(0);
+    genRoot();
+    if (rootCnt === 0) return null;
+    let bestMv = rootMv[0], bestScore = 0, doneDepth = 0, solved = false;
+    const empt = Sempt;
+    const dLimit = Math.min(maxDepth, empt);
+    let prevScore = 0;
+    let depth = (DIRECT_EXACT && dLimit >= empt) ? dLimit : (dLimit < 2 ? dLimit : 2);
+    while (depth <= dLimit) {
+      const iterStart = now();
+      const exactRun = depth >= empt;
+      const wldRun = exactRun && WLD;
+      let window = wldRun ? 1 : (depth <= 4 ? INF : 400);
+      let alpha, beta, iterBest = 0, iterScore = 0, ok = false;
+      try {
+        for (; ; ) {
+          alpha = window >= INF ? -INF : (wldRun ? 0 : prevScore) - window;
+          beta = window >= INF ? INF : (wldRun ? 0 : prevScore) + window;
+          let a = alpha, bestLocal = -INF, bestLocalMv = 0;
+          pvLen[0] = 0;
+          for (let i = 0; i < rootCnt; i++) {
+            const mv = rootMv[i], cell2 = mv >> 4, n = mv & 15;
+            const fm = makeMove(cell2, n);
+            let v;
+            try {
+              if (i === 0) v = -pvs(depth - 1, -beta, -a, 1, mv, true);
+              else {
+                v = -pvs(depth - 1, -a - 1, -a, 1, mv, false);
+                if (v > a && v < beta) v = -pvs(depth - 1, -beta, -a, 1, mv, true);
+              }
+            } finally {
+              undoMove(cell2, n, fm);
+            }
+            rootSc[i] = v;
+            if (v > bestLocal) {
+              bestLocal = v;
+              bestLocalMv = mv;
+              if (v > a) {
+                a = v;
+                pvTab[0] = mv;
+                const cl = pvLen[1];
+                for (let k = 0; k < cl; k++) pvTab[1 + k] = pvTab[MAXPLY + k];
+                pvLen[0] = cl + 1;
+              }
+            }
+            if (bestLocal >= beta) break;
+          }
+          if (wldRun) {                                // 勝ち(window 上限以上) / 負け(下限以下) のどちらかが確定
+            iterBest = bestLocalMv;
+            iterScore = bestLocal >= beta ? WINB : -WINB;
+            ok = true;
+            break;
+          }
+          if ((bestLocal <= alpha || bestLocal >= beta) && window < INF) {
+            window = window >= 5e3 ? INF : window * 4;
+            continue;
+          }
+          iterBest = bestLocalMv;
+          iterScore = bestLocal;
+          ok = true;
+          break;
+        }
+      } catch (e) {
+        if (e.message !== "TIMEOUT") throw e;
+        break;
+      }
+      if (!ok) break;
+      bestMv = iterBest;
+      bestScore = iterScore;
+      doneDepth = depth;
+      prevScore = iterScore;
+      solved = exactRun;
+      const order = [];
+      for (let i = 0; i < rootCnt; i++) order.push([rootSc[i], rootMv[i]]);
+      order.sort((x, y) => y[0] - x[0]);
+      for (let i = 0; i < rootCnt; i++) {
+        rootSc[i] = order[i][0];
+        rootMv[i] = order[i][1];
+      }
+      const bi = rootMv.indexOf(bestMv);
+      if (bi > 0) {
+        const m = rootMv[bi];
+        for (let k = bi; k > 0; k--) rootMv[k] = rootMv[k - 1];
+        rootMv[0] = m;
+      }
+      if (opts.onProgress) opts.onProgress({
+        depth,
+        score: bestScore,
+        nodes,
+        solved: exactRun,
+        pv: pvString()
+      });
+      if (Math.abs(bestScore) >= WINB) break;
+      let next = depth + 1;
+      if (dLimit === empt && next > empt - 6 && next < empt) {
+        const left = useTime ? deadline - now() : Infinity;
+        const need = empt <= 8 ? 0 : empt === 9 ? 250 : empt === 10 ? 2500 : empt === 11 ? 12e3 : Infinity;
+        if (left >= need) next = empt;
+      }
+      if (useTime) {
+        const t1 = now();
+        const spent = t1 - iterStart;
+        const left = deadline - t1;
+        const jump = next - depth;
+        const nextCost = spent * (jump > 1 ? 7 * jump : 4);
+        if (left < nextCost * 0.5) break;
+      }
+      depth = next;
+    }
+    let chosen = bestMv;
+    if (opts.randomness && !solved) {
+      const cand = [];
+      for (let i = 0; i < rootCnt; i++) if (rootSc[i] > -INF && bestScore - rootSc[i] <= opts.randomness) cand.push(rootMv[i]);
+      if (cand.length) chosen = cand[Math.random() * cand.length | 0];
+    }
+    const cell = chosen >> 4;
+    return {
+      r: cell / SZ | 0,
+      c: cell % SZ,
+      n: chosen & 15,
+      cell,
+      num: chosen & 15,
+      score: bestScore,
+      depth: doneDepth,
+      nodes,
+      solved,
+      pv: pvString()
+    };
+  }
+  function features(chain) {
+    const prev = FEAT_CHAIN; FEAT_CHAIN = !!chain;
+    const F = new Float64Array(NF); computeFeatures(F);
+    FEAT_CHAIN = prev; return F;
+  }
+  const Engine = {
+    WINB,
+    checkWin,
+    setPosition,
+    setWeights,
+    setMPC,
+    think,
+    // --- 学習・検証用 ---
+    setRuleOptions,
+    features,
+    finalDiff: () => finalDiff(),
+    terminalScore: () => terminalScore(),
+    evaluate: () => evaluate(),
+    make: (cell, n) => makeMove(cell, n),
+    undo: (cell, n, cnt) => undoMove(cell, n, cnt),
+    hash: () => [Sh1, Sh2],
+    getState: () => ({ num: Array.from(Snum), own: Array.from(Sown), inv: Array.from(Sinv), turn: Sturn, empt: Sempt }),
+    setMpcEnabled: (b) => { mpcEnabled = !!b; },
+  };
+  return Engine;
+})();
+
+/* ---- 評価関数の重み(9局面 x 48特徴) / MPC テーブル: 連鎖反転ルールで再学習 ---- */
+const WEIGHTS = [0.296, 0, -21.11, -4.15, 9.823, 19.102, 11.483, 18.523, -5.452, 40.103, 156.266, -6.996, -28.09, -78.918, 18.689, 98.644, 2.595, 9.385, -10.189, -22.012, 18.854, 15.623, -5.561, -13.445, 24.185, -15.262, 1.016, -31.668, 11.857, 0, 0.155, 5.462, -8.153, 5.462, -8.153, -11.491, -23.612, -1.458, 37.496, 21.546, 2.195, -11.275, 30.748, -9.663, 7.699, 0.82, -5.544, 1.347, 51.855, 0, 1.341, -7.505, -2.22, -1.582, 5.215, 27.994, 10.597, -5.284, 23.206, -1.841, 3.909, -16.682, -2.956, -3.985, 5.908, 4.181, -12.534, -7.566, -13.829, 0.631, 1.802, 8.28, 20.166, -1.172, 1.322, -37.164, -3.739, -34.548, -0.21, -4.615, 5.547, -4.615, 5.547, -2.472, 41.418, -8.345, -16.216, -7.379, -5.962, -8.814, 5.173, -14.484, 7.99, -17.019, 1.246, -0.857, 6.938, 0, 2.587, -0.089, -0.058, -1, 0.046, 4.034, -0.304, 4.216, 3.753, 1.626, -0.189, 0.367, -0.581, 0.185, -0.343, -0.645, -0.328, -0.72, -0.943, -0.712, 0.166, 1.218, 2.12, -0.241, -0.022, -31.617, -0.106, 7.773, -0.125, -0.205, 0.142, -0.205, 0.142, -0.684, -1.109, 1.03, -1.262, -0.828, 0.676, 0.221, 1.137, 0.34, 0.052, -1.125, 0.34, 0.486, 5.66, -33.744, 0.449, -0.724, -0.802, -4.84, 0.013, 6.855, 1.155, 9.047, 10.598, -2.888, -8.158, -7.444, -1.09, 1.744, -1.284, -0.513, -1.621, 0.438, -4.232, 1.528, 1.873, -0.957, 7.93, -4.561, 0.599, -22.156, 0.094, 49.174, -0.292, 0.084, -0.244, 0.096, -0.243, -4.569, 3.469, 1.667, -5.983, 2.139, 0.626, 0.314, 4.079, 1.017, -0.387, -2.667, 0.447, 0.123, 13.906, 37.691, 12.216, 6.438, 7.832, 7.263, 1.242, 4.424, 4.39, 18.878, 5.28, -5.259, -10.332, -1.895, 2.122, 9.108, -0.81, 0.339, -2.711, 3.781, -0.774, 0.132, 1.101, -1.982, 8.497, -7.749, 1.837, -8.233, -4.764, 66.275, -25.288, 26.063, 1.586, 2.011, 20.862, -11.032, 13.111, 1.353, -6.996, -4.672, -4.916, -8.141, -2.636, -6.23, 1.193, -6.743, -2.039, 0.998, 7.203, 4.275, 1.624, -0.122, -1.635, 0.195, -0.198, 4.363, 1.339, 8.535, 3.408, 1.876, -2.498, -20.83, -2.672, 0.95, 0.274, -0.716, 0.341, -0.229, -1.614, 0.231, -0.595, 0.383, 4.829, -2.238, 0.914, -47.83, -0.25, 28.303, 1.73, -0.15, 0.862, 0.034, 0.97, -1.555, 0.451, 3.175, 2, -2.01, 1.509, 2.397, 3.497, -0.647, -0.848, -4.633, -0.424, -0.399, 9.368, 1.346, 2.23, 3.447, -0.781, -11.889, -0.977, 6.922, 2.099, 15.232, 4.012, -2.679, 3.365, -72.863, -0.912, 1.917, 0.732, -3.033, -0.023, 3.119, -8.294, 2.416, -0.634, -1.6, 9.39, -0.904, 0.849, -3.244, -0.493, 39.358, 2.505, -1.73, 0.866, -1.314, 1.042, -3.6, 5.398, 2.662, 1.345, 3.261, 1.98, 4.2, 7.43, -1.916, 0.153, -6.471, -2.062, -0.213, 11.879, 9.235, 9.53, 17.906, 27.011, 5.583, -5.957, 9.327, 4.845, 23.989, 6.466, 2.466, -11.853, -67.003, -3.876, 8.343, 4.281, -13.462, -2.925, 12.772, -13.564, 8.932, -3.366, -1.695, 12.173, -3.332, -3.784, 138.277, 22.78, 27.22, 19.573, -27.956, 15.808, -37.298, 9.103, 4.283, 39.157, 20.818, 21.275, 23.006, 18.024, 25.421, 26.075, 20.752, 1.021, -9.235, -5.621, 0.51, 10.867, 10.101, 5.909, 14.111, 24.61, 256.643, -8.802, 16.122, 7.459, 26.193, 4.878, 9.701, -62.216, 0, -10.715, 43.877, -2.588, -30.312, 8.183, 14.166, -14.59, 12.461, -8.116, 3.446, 7.851, -16.581, -11.026, 449.004, -36.25, 57.566, 7.197, 64.025, -72.866, -16.349, -1.966, -30.554, 0.43, -11.635, -13.231, -13.084, -15.796, -11.73, -10.282, -11.57, 0.784, -10.653, -8.86, -2.633];
+const MPC = [null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null];
+const FEAT_CHAIN = false;
+
+/* ---- Worker 入口 ---- */
+Engine.setRuleOptions({ originImmune: true, featChain: FEAT_CHAIN });
+Engine.setWeights(WEIGHTS);
+Engine.setMPC(MPC, 1.6);
+self.onmessage = (ev) => {
+  const d = ev.data;
+  if (d.t === "go") {
+    Engine.setPosition(d.num, d.own, d.invR, d.invB, d.turn);
+    const opts = { ...d.opts };
+    opts.onProgress = (info) => self.postMessage({ t: "progress", id: d.id, info });
+    let res = null;
+    try {
+      res = Engine.think(opts);
+    } catch (e) {
+      res = null;
+    }
+    self.postMessage({ t: "done", id: d.id, res });
+  }
+};
+</script>
+
+<script>
+/* =============================================================================
+ * NUMBER REVERSI — 単一HTML版
+ *
+ * 元実装 (Google AI Studio / Vite + React 19 + Tailwind v4 + motion) を、
+ * フレームワーク無し・外部依存無しの 1 ファイルへ移植したもの。
+ *   - ルール / 盤面処理 / UI 状態遷移 / 画面構成 / クラス名は元コードと 1:1 で対応
+ *   - 探索エンジンは Web Worker (Blob) 上で動作 (元の worker.ts + engine.ts と同一ロジック)
+ *   - React のレンダリングは、下の極小 vdom (h / patch) で置き換え
+ * ========================================================================== */
+(() => {
+'use strict';
+
+/* =============================================================================
+ * 1. ゲームルール  (元: src/lib/game.ts)
+ * ========================================================================== */
+const SZ = 6, NC = 36;
+
+// 勝敗判定 (エンジン側 checkWin と同一)
+function checkWin(p, t) {
+  const even = (p & 1) === 0;
+  if (p === t) return even;
+  const mult = (p % t === 0) || (t % p === 0);
+  if (mult) return even ? p > t : p < t;
+  return even ? p < t : p > t;
+}
+
+function nbs(c) {
+  const o = [];
+  const r = (c / SZ) | 0, k = c % SZ;
+  if (r > 0) o.push(c - SZ);
+  if (r < SZ - 1) o.push(c + SZ);
+  if (k > 0) o.push(c - 1);
+  if (k < SZ - 1) o.push(c + 1);
+  return o;
+}
+
+// 連鎖反転(新ルール)。startCells の各チップが「置かれた」ものとして、勝つ隣接チップを反転し、
+// 反転したチップはその色で置き直したものとして同じ判定を連鎖させる。
+// visited のチップ(そのターンで反転済み)は再度反転しない。反転可否は数字だけで決まる(敵味方関係なし)。
+// 戻り値は「段階」ごとの配列。段階 k = 起点から勝ち関係を k 回たどって初めて届くチップ(幅優先)。
+// 反転する集合そのものは処理順に依存しない。段階は、連鎖を順に見せる演出のために使う。
+function chainLevels(board, startCells, visited) {
+  const levels = [];
+  let frontier = [...startCells];
+  while (frontier.length) {
+    const next = [];
+    for (const c of frontier) {
+      const m = board[c].n;
+      for (const b of nbs(c)) {
+        if (!board[b] || visited.has(b)) continue;
+        if (checkWin(m, board[b].n)) { visited.add(b); next.push(b); }
+      }
+    }
+    if (next.length) levels.push(next);
+    frontier = next;
+  }
+  return levels;
+}
+
+// cell に n を置いたときの連鎖の段階。置いたチップ自身は連鎖で反転しない。
+function placeLevels(board, cell, n) {
+  const b = board.slice();
+  b[cell] = { p: 0, n };                       // 色は判定に無関係
+  return chainLevels(b, [cell], new Set([cell]));
+}
+// 反転するチップ(連鎖込み)
+const flipsFor = (board, cell, n) => placeLevels(board, cell, n).flat();
+
+function detonations(board) {
+  const set = new Set();
+  for (let i = 0; i < NC; i++) {
+    if (!board[i] || board[i].n !== 1) continue;
+    const list = [i].concat(nbs(i).filter(b => board[b]));
+    const nums = list.map(b => board[b].n);
+    if (new Set(nums).size === nums.length) list.forEach(b => set.add(b));
+  }
+  return set;
+}
+
+// 終局処理(新ルール): NODE_1 / NODE_2 とも、反転した各チップから同じ連鎖を起こす。
+// それぞれの処理の中で、反転済みのチップは再度反転しない。
+// init = 最初に反転するチップ(NODE_1: 1 の周囲 / NODE_2: 全ての 2)、levels = 連鎖の段階、flips = 連鎖込みの全て。
+function endStep1(board) {
+  const init = [...detonations(board)];
+  const levels = chainLevels(board, init, new Set(init));
+  return { init, levels, flips: init.concat(levels.flat()) };
+}
+function endStep2(board) {
+  const init = [];
+  for (let i = 0; i < NC; i++) if (board[i] && board[i].n === 2) init.push(i);
+  const levels = chainLevels(board, init, new Set(init));
+  return { init, levels, flips: init.concat(levels.flat()) };
+}
+
+function countOwn(board, p) {
+  let k = 0;
+  for (let i = 0; i < NC; i++) {
+    if (board[i] && board[i].p === p) k++;
+  }
+  return k;
+}
+
+function getEnginePosition(board, inv, turn) {
+  const num = new Array(NC).fill(0);
+  const own = new Array(NC).fill(0);
+  for (let i = 0; i < NC; i++) {
+    if (board[i]) {
+      num[i] = board[i].n;
+      own[i] = board[i].p;
+    }
+  }
+  const invR = [0], invB = [0];
+  for (let n = 1; n <= 9; n++) {
+    invR[n] = inv[0][n];
+    invB[n] = inv[1][n];
+  }
+  return { num, own, invR, invB, turn };
+}
+
+// randomness は「最善手との評価差がこの範囲(100=1石)内なら選ぶ候補にする」幅。新ルールで評価のばらつきが
+// 旧ルールの約 0.2 倍になったため、元の値(420 / 200 / 55)も 0.2 倍にして難易度の段差を保っている。
+const LEVELS = [
+  { key: 'L1', name: 'Apprentice',   opts: { maxDepth: 1, randomness: 84 } },
+  { key: 'L2', name: 'Beginner',     opts: { maxDepth: 2, randomness: 40 } },
+  { key: 'L3', name: 'Intermediate', opts: { maxDepth: 4, timeMs: 900, randomness: 11 } },
+  { key: 'L4', name: 'Advanced',     opts: { timeMs: 1600, randomness: 0 } },
+  { key: 'L5', name: 'Master',       opts: { timeMs: 4500, randomness: 0 } },
+];
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+// 連鎖の演出: 段階ごとに間隔をあけて反転させる(どこから・どう広がったかを見せる)
+const animScale = () => (typeof window.__NR_ANIM_SCALE === 'number' ? window.__NR_ANIM_SCALE : 1);   // テスト用: 演出時間の倍率
+const aSleep = ms => sleep(ms * animScale());
+const STAGE_GAP = k => Math.max(320, Math.min(600, 5000 / k));   // 段階どうしの間隔(ms)。段階が多いときは詰める
+const FIRST_GAP = 380, SETTLE_GAP = 350;                         // 配置→1段階目 / 最後の段階→手番交代 の間(ms)
+let animGen = 0;                                                  // 演出の世代。新規ゲーム・メニュー復帰で進めて、進行中の演出を打ち切る
+
+/* =============================================================================
+ * 2. 探索エンジン呼び出し  (元: useGame.ts の Worker 管理 + worker.ts)
+ *    <script id="worker-src"> の中身を Blob Worker として起動する。
+ *    Worker を作れない環境では、同じコードをメインスレッドで実行する (UI は探索中ブロックされる)。
+ * ========================================================================== */
+const WORKER_SRC = document.getElementById('worker-src').textContent;
+let idc = 1;
+let waiting = null;            // { id, resolve, onProgress }
+let post = null;               // (msg) => void
+
+function onEngineMessage(ev) {
+  const d = ev.data;
+  if (!waiting || d.id !== waiting.id) return;
+  if (d.t === 'progress') {
+    if (waiting.onProgress) waiting.onProgress(d.info);
+  } else if (d.t === 'done') {
+    const w = waiting;
+    waiting = null;
+    w.resolve(d.res);
+  }
+}
+
+function useInlineEngine() {
+  const fake = { onmessage: null, postMessage: m => setTimeout(() => onEngineMessage({ data: m }), 0) };
+  new Function('self', WORKER_SRC)(fake);
+  post = msg => setTimeout(() => fake.onmessage({ data: msg }), 0);
+}
+
+(function startWorker() {
+  try {
+    const worker = new Worker(URL.createObjectURL(new Blob([WORKER_SRC], { type: 'text/javascript' })));
+    let alive = false;
+    worker.onmessage = ev => { alive = true; onEngineMessage(ev); };
+    worker.onerror = () => {                       // 起動に失敗したらメインスレッドへ切替え、待機中の要求を再送
+      if (alive) return;
+      worker.terminate();
+      useInlineEngine();
+      if (waiting && lastGo && lastGo.id === waiting.id) post(lastGo);
+    };
+    post = msg => { lastGo = msg; worker.postMessage(msg); };
+  } catch (e) {
+    useInlineEngine();
+  }
+})();
+let lastGo = null;
+
+function resetPending() {
+  if (waiting) {
+    waiting.resolve(null);
+    waiting = null;
+  }
+}
+
+function runEngine(pos, opts, onProgress) {
+  resetPending();
+  return new Promise(resolve => {
+    const id = idc++;
+    waiting = { id, resolve, onProgress };
+    post({ t: 'go', id, num: pos.num, own: pos.own, invR: pos.invR, invB: pos.invB, turn: pos.turn, opts });
+  });
+}
+
+/* =============================================================================
+ * 3. 状態とコントローラ  (元: src/hooks/useGame.ts)
+ *    useState → S (単一オブジェクト) + set()、useEffect → runEffects()
+ * ========================================================================== */
+const S = {
+  gameState: 'menu',                 // 'menu' | 'playing' | 'ending' | 'result'
+  board: Array(NC).fill(null),
+  inventory: [Array(10).fill(0), Array(10).fill(0)],
+  turn: 0,
+  history: [],
+  config: { mode: 'ai', humanColor: 0, level: 2, useEval: true, tapConfirm: false },
+  selection: null,
+  armedCell: null,
+  lastMove: null,
+  evalScore: null,
+  telemetry: null,
+  message: '',
+  isBusy: false,
+  hint: null,
+  finalScores: null,
+  wave: [],                          // 演出中: いま反転した段階のマス(強調表示)
+  rule: 'closed',                    // System Manual: 'closed' | 'open' | 'closing'
+};
+
+let lastRenderedConfig = S.config;   // 元コードでは newGame が直近の描画時点の config を参照する
+let dirty = false;
+function set(patch) {
+  Object.assign(S, patch);
+  if (!dirty) { dirty = true; queueMicrotask(flush); }
+}
+function flush() {
+  dirty = false;
+  render();
+  runEffects();
+}
+
+function isAI() {
+  if (S.gameState !== 'playing') return false;
+  if (S.config.mode === 'watch') return true;
+  if (S.config.mode === 'ai' && S.turn !== S.config.humanColor) return true;
+  return false;
+}
+
+function newGame() {
+  animGen++;
+  resetPending();
+  const initialInv = [new Array(10).fill(2), new Array(10).fill(2)];
+  initialInv[0][0] = 0; initialInv[1][0] = 0;      // index 0 は未使用
+  set({
+    board: Array(NC).fill(null),
+    inventory: initialInv,
+    turn: 0,
+    history: [],
+    selection: null,
+    armedCell: null,
+    lastMove: null,
+    evalScore: null,
+    telemetry: null,
+    hint: null,
+    isBusy: false,
+    finalScores: null,
+    wave: [],
+    gameState: 'playing',
+    message: lastRenderedConfig.mode === 'human' ? 'Red (First) turn' : 'Game started',
+  });
+}
+
+function applyMove(cell, n, currentBoard, currentInv, currentTurn, currentHist) {
+  const fl = flipsFor(currentBoard, cell, n);
+  const newBoard = [...currentBoard];
+  newBoard[cell] = { p: currentTurn, n };
+  fl.forEach(b => {
+    if (newBoard[b]) newBoard[b] = { p: newBoard[b].p ^ 1, n: newBoard[b].n };
+  });
+  const newInv = [[...currentInv[0]], [...currentInv[1]]];
+  newInv[currentTurn][n]--;
+  const newHist = [...currentHist, { cell, n, p: currentTurn, flips: fl }];
+  return { newBoard, newInv, newHist, flipsCount: fl.length };
+}
+
+async function handleCellClick(cell) {
+  if (S.gameState !== 'playing' || S.isBusy || isAI()) return;
+  if (S.board[cell]) {
+    set({ message: 'Cell is already occupied' });
+    return;
+  }
+  if (S.selection === null) {
+    set({ message: 'Select a number chip first' });
+    return;
+  }
+  if (S.config.tapConfirm && S.armedCell !== cell) {
+    set({ armedCell: cell, message: `Tap again to confirm — Place ${S.selection}` });
+    return;
+  }
+  executeMove(cell, S.selection);
+}
+
+// 置いたチップがまず現れ、反転は連鎖の段階ごとに間隔をあけて起こる。手番は演出が終わるまで交代しない。
+async function executeMove(cell, n) {
+  const gen = ++animGen;
+  const me = S.turn;
+  const { newBoard, newInv, newHist, flipsCount } = applyMove(cell, n, S.board, S.inventory, me, S.history);
+  const levels = placeLevels(S.board, cell, n);          // 段階ごとの反転セル(applyMove と同じ集合)
+  const k = levels.length;
+
+  let board = [...S.board];
+  board[cell] = { p: me, n };
+  set({
+    board,
+    inventory: newInv,
+    history: newHist,
+    lastMove: cell,
+    selection: null,
+    armedCell: null,
+    hint: null,
+    isBusy: true,
+    wave: [],
+    message: `Placed ${n}`,
+  });
+
+  for (let i = 0; i < k; i++) {
+    await aSleep(i === 0 ? FIRST_GAP : STAGE_GAP(k));
+    if (gen !== animGen) return;
+    board = [...board];
+    levels[i].forEach(b => { board[b] = { p: board[b].p ^ 1, n: board[b].n }; });
+    set({ board, wave: levels[i], message: `Placed ${n} — chain ${i + 1}/${k}: ${levels[i].length} flipped` });
+  }
+  if (k) {
+    await aSleep(SETTLE_GAP);
+    if (gen !== animGen) return;
+  }
+
+  set({
+    board: newBoard,
+    wave: [],
+    isBusy: false,
+    turn: me ^ 1,
+    message: flipsCount ? `Placed ${n} — ${flipsCount} flipped${k > 1 ? ` (chain ×${k})` : ''}` : `Placed ${n}`,
+  });
+}
+
+function toMenu() {
+  animGen++;
+  set({ gameState: 'menu', wave: [] });
+}
+
+async function endSequence() {
+  const gen = ++animGen;
+  set({ gameState: 'ending', isBusy: true, wave: [], message: 'Board full — Starting endgame sequence' });
+  await aSleep(1000);
+  if (gen !== animGen) return;
+
+  const currentBoard = [...S.board];
+  const flipCells = list => list.forEach(i => {
+    if (currentBoard[i]) currentBoard[i] = { p: currentBoard[i].p ^ 1, n: currentBoard[i].n };
+  });
+
+  // 1 つの処理: 最初に反転するチップ → 連鎖を段階ごとに、間隔をあけて反転
+  const runStep = async (name, title, st) => {
+    const k = st.levels.length;
+    set({ message: `${name}: ${title} — ${st.flips.length} cells${k ? ` (chain ×${k})` : ''}` });
+    await aSleep(1200);
+    if (gen !== animGen) return false;
+    flipCells(st.init);
+    set({ board: [...currentBoard], wave: st.init, message: `${name}: trigger — ${st.init.length} cells` });
+    for (let i = 0; i < k; i++) {
+      await aSleep(STAGE_GAP(k));
+      if (gen !== animGen) return false;
+      flipCells(st.levels[i]);
+      set({ board: [...currentBoard], wave: st.levels[i], message: `${name}: chain ${i + 1}/${k} — ${st.levels[i].length} cells` });
+    }
+    await aSleep(1000);
+    if (gen !== animGen) return false;
+    set({ wave: [] });
+    return true;
+  };
+
+  const step1 = endStep1(currentBoard);
+  if (step1.flips.length) {
+    if (!(await runStep('NODE_1', '"1" cascade flip', step1))) return;
+  } else {
+    set({ message: 'NODE_1: No effect' });
+    await aSleep(600);
+    if (gen !== animGen) return;
+  }
+
+  const step2 = endStep2(currentBoard);
+  if (step2.flips.length) {
+    if (!(await runStep('NODE_2', '"2" flip', step2))) return;
+  }
+
+  const red = countOwn(currentBoard, 0);
+  const black = countOwn(currentBoard, 1);
+  set({
+    finalScores: { red, black },
+    evalScore: (red >= black ? 1 : -1) * 30000,
+    gameState: 'result',
+    isBusy: false,
+    wave: [],
+  });
+}
+
+// useEffect 相当: 依存値が変わったときだけ、前回の後始末 → 今回の処理 の順に実行
+let effDeps = null;
+let effCleanup = null;
+function runEffects() {
+  const deps = [S.turn, S.gameState, S.config.mode, S.config.humanColor, S.board, S.inventory, S.config.level, S.config.useEval];
+  if (effDeps && deps.every((x, i) => x === effDeps[i])) return;
+  effDeps = deps;
+  if (effCleanup) { effCleanup(); effCleanup = null; }
+  effCleanup = effectBody() || null;
+}
+
+function effectBody() {
+  if (S.gameState !== 'playing') return;
+
+  const emptyCount = S.board.filter(c => !c).length;
+  if (emptyCount === 0) {
+    if (S.isBusy) return;                 // 最後の手の連鎖演出中は待つ(演出後に手番が変わると再実行される)
+    endSequence();
+    return;
+  }
+
+  if (isAI() && !S.isBusy) {
+    let active = true;
+    const turn = S.turn;
+    const playAI = async () => {
+      set({ isBusy: true, message: 'AI thinking...' });
+      const lv = LEVELS[S.config.level];
+      const pos = getEnginePosition(S.board, S.inventory, S.turn);
+      const start = performance.now();
+
+      const res = await runEngine(pos, lv.opts, info => {
+        if (!active) return;
+        set({ telemetry: info, evalScore: turn === 0 ? info.score : -info.score });
+      });
+
+      if (!active) return;
+      const elapsed = performance.now() - start;
+      if (elapsed < 400) await sleep(400 - elapsed);
+      if (!active) return;
+
+      set({ isBusy: false });
+      if (res) {
+        set({ evalScore: turn === 0 ? res.score : -res.score });
+        executeMove(res.cell, res.n);
+      }
+    };
+    playAI();
+    return () => { active = false; };
+  } else if (!isAI() && S.config.useEval && !S.isBusy) {
+    let active = true;
+    const turn = S.turn;
+    const doEval = async () => {
+      const pos = getEnginePosition(S.board, S.inventory, S.turn);
+      const res = await runEngine(pos, { timeMs: 260, maxDepth: 40 });
+      if (active && res) {
+        set({
+          evalScore: turn === 0 ? res.score : -res.score,
+          telemetry: { depth: res.depth, nodes: res.nodes, solved: res.solved, pv: res.pv },
+        });
+      }
+    };
+    doEval();
+    return () => { active = false; };
+  }
+}
+
+function undo() {
+  if (S.history.length === 0 || S.isBusy) return;
+  let k = S.history.length - 1;
+  if (S.config.mode === 'ai') {
+    while (k > 0 && S.history[k].p !== S.config.humanColor) k--;
+  }
+
+  resetPending();
+  const h = S.history.slice(0, k);
+  let tempBoard = Array(NC).fill(null);
+  let tempInv = [new Array(10).fill(2), new Array(10).fill(2)];
+  tempInv[0][0] = 0; tempInv[1][0] = 0;
+  let tempTurn = 0;
+
+  for (const m of h) {
+    const { newBoard, newInv } = applyMove(m.cell, m.n, tempBoard, tempInv, m.p, []);
+    tempBoard = newBoard;
+    tempInv = newInv;
+    tempTurn = m.p ^ 1;
+  }
+
+  set({
+    board: tempBoard,
+    inventory: tempInv,
+    turn: tempTurn,
+    history: h,
+    lastMove: h.length ? h[h.length - 1].cell : null,
+    selection: null,
+    armedCell: null,
+    hint: null,
+    gameState: 'playing',
+    isBusy: false,
+    message: 'Move undone',
+  });
+}
+
+async function getHint() {
+  if (S.isBusy || isAI() || S.gameState !== 'playing') return;
+  const turn = S.turn;
+  set({ isBusy: true, message: 'Analyzing best move...' });
+  const pos = getEnginePosition(S.board, S.inventory, S.turn);
+  const res = await runEngine(pos, { timeMs: 1500 }, info => {
+    set({ telemetry: info });
+  });
+  set({ isBusy: false });
+  if (res) {
+    set({
+      hint: { cell: res.cell, pv: res.pv },
+      selection: res.n,
+      evalScore: turn === 0 ? res.score : -res.score,
+      telemetry: { depth: res.depth, nodes: res.nodes, solved: res.solved, pv: res.pv },
+      message: `Hint: Place ${res.n}`,
+    });
+  }
+}
+
+function openRule() { set({ rule: 'open' }); }
+function closeRule() {
+  set({ rule: 'closing' });
+  setTimeout(() => set({ rule: 'closed' }), 300);   // 退場アニメ(0.3s)の後に取り除く
+}
+
+/* =============================================================================
+ * 4. 極小 vdom  (React の代わり)
+ *    h(tag, props, ...children) で木を作り、patch() で差分だけ DOM に反映する。
+ *    ノードを使い回すので、CSS transition(盤面チップの反転など)がそのまま効く。
+ * ========================================================================== */
+const flat = arr => arr.flatMap(k => Array.isArray(k) ? flat(k) : [k === false || k === undefined ? null : k]);
+function h(tag, props, ...kids) {
+  return { tag, props: props || {}, kids: flat(kids).map(k => (k !== null && typeof k !== 'object') ? { t: String(k) } : k) };
+}
+const raw = html => ({ raw: html });
+
+function mount(v) {
+  if (v.t !== undefined) return (v.dom = document.createTextNode(v.t));
+  if (v.raw !== undefined) {
+    const tpl = document.createElement('template');
+    tpl.innerHTML = v.raw;
+    return (v.dom = tpl.content.firstChild);
+  }
+  const el = document.createElement(v.tag);
+  setProps(el, {}, v.props);
+  for (const k of v.kids) if (k !== null) el.appendChild(mount(k));
+  return (v.dom = el);
+}
+
+function setProps(el, old, props) {
+  for (const k in old) if (!(k in props)) unsetProp(el, k);
+  for (const k in props) if (old[k] !== props[k]) setProp(el, k, props[k]);
+}
+function setProp(el, k, v) {
+  if (v === undefined) return unsetProp(el, k);
+  if (k === 'key') return;
+  if (k === 'class') el.className = v;
+  else if (k === 'style') el.setAttribute('style', v);
+  else if (k === 'ry') el.style.transform = `rotateY(${v}deg)`;     // 盤面チップの反転角
+  else if (k === 'disabled') el.disabled = !!v;
+  else if (k === 'onclick') el.onclick = v;
+}
+function unsetProp(el, k) {
+  if (k === 'class') el.removeAttribute('class');
+  else if (k === 'style') el.removeAttribute('style');
+  else if (k === 'ry') el.style.transform = '';
+  else if (k === 'disabled') el.disabled = false;
+  else if (k === 'onclick') el.onclick = null;
+}
+
+const same = (a, b) => (a.t !== undefined) === (b.t !== undefined)
+  && (a.raw !== undefined) === (b.raw !== undefined)
+  && a.tag === b.tag
+  && (a.props ? a.props.key : undefined) === (b.props ? b.props.key : undefined)
+  && (a.raw === undefined || a.raw === b.raw);
+
+function patch(o, n) {
+  if (!same(o, n)) {
+    const dom = mount(n);
+    o.dom.parentNode.replaceChild(dom, o.dom);
+    return dom;
+  }
+  n.dom = o.dom;
+  if (n.t !== undefined) { if (n.t !== o.t) n.dom.nodeValue = n.t; return n.dom; }
+  if (n.raw !== undefined) return n.dom;
+  setProps(n.dom, o.props, n.props);
+  patchChildren(n.dom, o.kids, n.kids);
+  return n.dom;
+}
+
+function patchChildren(el, oldKids, newKids) {
+  const len = Math.max(oldKids.length, newKids.length);
+  const doms = [];
+  for (let i = 0; i < len; i++) {
+    const o = oldKids[i] || null, n = newKids[i] || null;
+    if (!o && !n) continue;
+    if (o && !n) { el.removeChild(o.dom); continue; }
+    doms.push(o ? patch(o, n) : mount(n));
+  }
+  let j = 0;                                   // 追加・置換があった場合に並び順を整える
+  for (const d of doms) {
+    const cur = el.childNodes[j];
+    if (cur !== d) el.insertBefore(d, cur || null);
+    j++;
+  }
+}
+
+let prevTree = null;
+function renderTree(tree) {
+  const root = document.getElementById('root');
+  if (!prevTree) root.appendChild(mount(tree));
+  else patch(prevTree, tree);
+  prevTree = tree;
+}
+
+/* =============================================================================
+ * 5. アイコン  (元: lucide-react の Play / Info)
+ * ========================================================================== */
+const lucide = (name, cls, body) =>
+  raw(`<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-${name} ${cls}" aria-hidden="true">${body}</svg>`);
+const iconPlay = () => lucide('play', 'w-4 h-4', '<path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/>');
+const iconInfo = () => lucide('info', 'w-4 h-4', '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>');
+
+/* =============================================================================
+ * 6. 画面  (元: src/App.tsx)
+ * ========================================================================== */
+const COLS = ['A', 'B', 'C', 'D', 'E', 'F'];
+
+function MenuView() {
+  const cfg = S.config;
+  const toggleCls = on => `flex-1 py-2 text-[10px] font-mono tracking-widest border transition-colors ${on ? 'bg-blue-900/20 text-blue-400 border-blue-500/50' : 'bg-transparent text-slate-600 border-slate-800 hover:border-slate-600 hover:text-slate-400'}`;
+  const start = patch_ => { set({ config: { ...S.config, ...patch_ } }); newGame(); };
+
+  return h('div', { key: 'menu', class: 'w-full h-full min-h-screen bg-[#0F1115] text-slate-200 font-sans flex flex-col p-4 md:p-6 overflow-hidden' },
+    h('header', { class: 'flex justify-between items-end border-b border-slate-800 pb-4 mb-6' },
+      h('div', { class: 'flex flex-col' },
+        h('span', { class: 'text-[10px] uppercase tracking-[0.3em] text-slate-500 font-bold mb-1' }, 'Advanced System Interface'),
+        h('h1', { class: 'text-4xl font-light tracking-tighter text-white' },
+          'NUMBER ',
+          h('span', { class: 'font-black text-blue-500' }, 'REVERSI'),
+          ' ',
+          h('span', { class: 'text-sm align-top opacity-40 italic font-normal ml-2' }, 'v2.4.1')))),
+
+    h('div', { class: 'flex-1 flex items-center justify-center' },
+      h('div', { class: 'bg-[#161922] border border-slate-800 p-8 rounded-sm max-w-md w-full shadow-2xl' },
+        h('div', { class: 'text-[10px] uppercase tracking-widest text-slate-500 mb-6 border-l-2 border-blue-500 pl-2' }, 'System Initialization'),
+
+        h('div', { class: 'flex flex-col gap-4' },
+          h('button', {
+            class: 'w-full px-6 py-4 bg-white text-slate-900 font-bold text-xs uppercase tracking-widest hover:bg-blue-400 transition-colors flex items-center justify-center gap-2',
+            onclick: () => start({ mode: 'human' }),
+          }, iconPlay(), 'Player vs Player'),
+
+          h('div', { class: 'bg-[#0F1115] border border-slate-800 p-4 rounded-sm' },
+            h('div', { class: 'text-[10px] text-slate-500 mb-3 uppercase tracking-widest text-center' }, 'CPU Protocol'),
+            h('div', { class: 'flex gap-2' },
+              h('button', {
+                class: 'flex-1 px-3 md:px-4 py-3 border border-slate-700 text-slate-400 text-[10px] uppercase tracking-widest hover:border-slate-500 transition-colors',
+                onclick: () => start({ mode: 'ai', humanColor: 0 }),
+              }, 'Initiate (P1)'),
+              h('button', {
+                class: 'flex-1 px-3 md:px-4 py-3 border border-slate-700 text-slate-400 text-[10px] uppercase tracking-widest hover:border-slate-500 transition-colors',
+                onclick: () => start({ mode: 'ai', humanColor: 1 }),
+              }, 'React (P2)')),
+
+            h('div', { class: 'mt-4 border-t border-slate-800 pt-4' },
+              h('div', { class: 'text-[10px] text-slate-500 mb-2 uppercase tracking-widest text-center' }, 'Processing Depth'),
+              h('div', { class: 'flex gap-1' },
+                [{ label: 'Low', val: 1 }, { label: 'Standard', val: 3 }, { label: 'Deep', val: 4 }].map(opt =>
+                  h('button', {
+                    class: `flex-1 py-2 text-[10px] font-mono tracking-widest border transition-colors ${cfg.level === opt.val ? 'bg-blue-900/20 text-blue-400 border-blue-500/50' : 'bg-transparent text-slate-600 border-slate-800 hover:border-slate-600 hover:text-slate-400'}`,
+                    onclick: () => set({ config: { ...S.config, level: opt.val } }),
+                  }, opt.label))))),
+
+          h('div', { class: 'flex gap-2' },
+            h('button', { class: toggleCls(cfg.useEval), onclick: () => set({ config: { ...S.config, useEval: !S.config.useEval } }) }, 'Eval Bar'),
+            h('button', { class: toggleCls(cfg.tapConfirm), onclick: () => set({ config: { ...S.config, tapConfirm: !S.config.tapConfirm } }) }, '2-Tap Confirm')),
+
+          h('button', {
+            class: 'w-full mt-2 px-6 py-3 border border-slate-700 text-slate-400 text-xs uppercase tracking-widest hover:border-slate-500 transition-colors flex items-center justify-center gap-2',
+            onclick: openRule,
+          }, iconInfo(), 'System Manual')))),
+
+    S.rule !== 'closed' && RuleModal(S.rule === 'closing'));
+}
+
+function RuleModal(closing) {
+  const out = closing ? ' x-out' : '';
+  return h('div', { class: `fixed inset-0 bg-[#0F1115]/90 flex items-center justify-center p-4 z-50 backdrop-blur-sm x-rule-bg${out}` },
+    h('div', { class: `bg-[#161922] border border-slate-800 rounded-sm p-6 max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl x-rule-card${out}` },
+      h('div', { class: 'flex items-center justify-between mb-6 border-b border-slate-800 pb-4' },
+        h('div', { class: 'flex flex-col' },
+          h('span', { class: 'text-[10px] uppercase tracking-widest text-slate-500' }, 'System Manual'),
+          h('h2', { class: 'text-2xl font-light text-white' }, 'OPERATIONAL GUIDELINES')),
+        h('button', { onclick: closeRule, class: 'text-slate-500 hover:text-white border border-slate-700 w-8 h-8 flex items-center justify-center transition-colors' }, '✕')),
+
+      h('div', { class: 'space-y-6 text-slate-400 text-sm font-sans leading-relaxed' },
+        h('p', {}, '1〜9のチップを各2枚交互に配置します。先攻が赤、後攻が黒です。'),
+        h('p', {}, '配置時に隣接する(上下左右)チップと数字を比較し、勝てばそのチップの色を反転させます。(敵味方関係なく反転します)'),
+        h('p', {}, '反転したチップは「その色で置き直した」ものとして扱われ、同じ判定が隣接チップへ連鎖して広がります。ただし、そのターンにすでに反転したチップは2度は反転しません。(置いたチップ自身は連鎖で反転しません)'),
+
+        h('div', { class: 'bg-[#0F1115] p-5 border border-slate-800' },
+          h('h3', { class: 'text-[10px] uppercase tracking-widest text-blue-400 border-b border-slate-800 pb-2 mb-3' }, 'Priority Resolution'),
+          h('ul', { class: 'list-square pl-4 space-y-2 font-mono text-xs' },
+            h('li', {}, h('span', { class: 'text-slate-200' }, 'BASE'), ': 小さい数が強い'),
+            h('li', {}, h('span', { class: 'text-blue-500' }, 'MULTIPLIER'), ': 一方がもう一方の倍数の時は「大きい数」が強い'),
+            h('li', {}, h('span', { class: 'text-red-400' }, 'INVERSION'), ': 置いた数が「奇数」の場合は、上記の強弱がすべて逆転する'),
+            h('li', {}, h('span', { class: 'text-slate-500' }, 'EQUALITY'), ': 同数の場合、置いた数が偶数なら勝ち、奇数なら負け'))),
+
+        h('div', { class: 'bg-[#0F1115] p-5 border border-slate-800' },
+          h('h3', { class: 'text-[10px] uppercase tracking-widest text-blue-400 border-b border-slate-800 pb-2 mb-3' }, 'Endgame Procedures'),
+          h('ol', { class: 'list-decimal pl-5 space-y-2 font-mono text-xs' },
+            h('li', {}, h('strong', { class: 'text-white' }, 'NODE_1 OVERRIDE:'), ' 1の周囲と自分自身の合計3〜5マスの数字が全て異なる場合、それら全ての色を反転。反転したチップから通常の配置と同じ連鎖が起こる。'),
+            h('li', {}, h('strong', { class: 'text-white' }, 'NODE_2 FLIP:'), ' 全ての2のチップの色を反転。こちらも反転したチップから連鎖する。(各処理の中で反転済みのチップは再反転しない)'))))));
+}
+
+function GameView() {
+  const ai = isAI();
+  const redScore = S.finalScores ? S.finalScores.red : S.board.filter(c => c && c.p === 0).length;
+  const blackScore = S.finalScores ? S.finalScores.black : S.board.filter(c => c && c.p === 1).length;
+  const tel = S.telemetry;
+
+  return h('div', { key: 'game', class: 'w-full min-h-screen bg-[#0F1115] text-slate-200 font-sans flex flex-col p-4 md:p-6 overflow-x-hidden' },
+
+    /* Header */
+    h('header', { class: 'flex justify-between items-end border-b border-slate-800 pb-4 mb-6' },
+      h('div', { class: 'flex flex-col' },
+        h('span', { class: 'text-[10px] uppercase tracking-[0.3em] text-slate-500 font-bold mb-1' }, 'Advanced System Interface'),
+        h('h1', { class: 'text-2xl md:text-4xl font-light tracking-tighter text-white' }, 'NUMBER ', h('span', { class: 'font-black text-blue-500' }, 'REVERSI'))),
+      h('div', { class: 'flex gap-4 md:gap-12 text-right' },
+        h('div', { class: 'hidden md:flex flex-col' },
+          h('span', { class: 'text-[10px] uppercase tracking-widest text-slate-500 mb-1' }, 'Status'),
+          h('span', { class: 'text-xl md:text-2xl font-mono text-blue-400 uppercase' }, S.gameState === 'result' ? 'TERMINATED' : 'ACTIVE')),
+        h('div', { class: 'flex flex-col justify-end gap-2' },
+          h('div', { class: 'flex gap-2 h-full' },
+            h('button', {
+              class: 'px-3 md:px-4 py-2 border border-slate-700 text-slate-400 text-xs uppercase tracking-widest hover:border-slate-500 hover:text-white transition-colors flex items-center',
+              onclick: () => getHint(),
+              disabled: S.isBusy || ai || S.gameState !== 'playing',
+            }, 'Hint'),
+            h('button', {
+              class: 'px-3 md:px-4 py-2 border border-slate-700 text-slate-400 text-xs uppercase tracking-widest hover:border-slate-500 hover:text-white transition-colors flex items-center',
+              onclick: () => undo(),
+              disabled: S.isBusy || S.history.length === 0 || S.config.mode === 'watch',
+            }, 'Undo'),
+            h('button', {
+              class: 'px-4 md:px-6 py-2 border border-slate-700 text-slate-400 text-xs uppercase tracking-widest hover:border-slate-500 hover:text-white transition-colors flex items-center',
+              onclick: () => toMenu(),
+            }, 'Surrender'))))),
+
+    /* Main grid */
+    h('div', { class: 'flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start w-full max-w-[1400px] mx-auto' },
+
+      /* Left: Player 2 + telemetry */
+      h('aside', { class: 'lg:col-span-3 flex flex-col gap-4 order-2 lg:order-1' },
+        InventoryPanel(1, 'Player 02 / Black'),
+        h('div', { class: 'bg-[#161922] border border-slate-800 p-4 rounded-sm flex-1' },
+          h('h3', { class: 'text-[10px] uppercase tracking-widest text-slate-500 mb-4 border-b border-slate-800 pb-2 flex items-center gap-2' },
+            h('span', { class: `w-1.5 h-1.5 rounded-full ${S.isBusy ? 'bg-blue-400 animate-pulse' : 'bg-slate-500'}` }),
+            'Global Telemetry'),
+          h('div', { class: 'grid grid-cols-2 gap-2 text-[10px] font-mono mb-4' },
+            h('div', { class: 'bg-[#0F1115] p-3 border border-slate-800' },
+              h('div', { class: 'text-slate-500 mb-1 uppercase' }, 'P1 (Red) Pts'),
+              h('div', { class: 'text-red-500 text-2xl' }, redScore)),
+            h('div', { class: 'bg-[#0F1115] p-3 border border-slate-800' },
+              h('div', { class: 'text-slate-500 mb-1 uppercase' }, 'P2 (Black) Pts'),
+              h('div', { class: 'text-slate-300 text-2xl' }, blackScore))),
+
+          h('div', { class: 'text-xs font-mono' },
+            h('h3', { class: 'text-[10px] uppercase tracking-widest text-slate-500 border-b border-slate-800 pb-2 mb-3' }, 'Search Core'),
+            h('div', { class: 'flex justify-between py-1 border-b border-white/5' },
+              h('span', { class: 'text-slate-500' }, 'Depth'),
+              h('span', { class: 'text-white' }, tel ? `${tel.depth}${tel.solved ? ' (Exact)' : ''}` : '—')),
+            h('div', { class: 'flex justify-between py-1 border-b border-white/5 mb-2' },
+              h('span', { class: 'text-slate-500' }, 'Nodes'),
+              h('span', { class: 'text-white' }, tel ? tel.nodes.toLocaleString() : '—')),
+            h('div', { class: 'text-[9px] text-slate-500 uppercase tracking-widest mb-1' }, 'Principal Variation'),
+            h('div', { class: 'text-[10px] text-blue-400 break-all leading-relaxed' },
+              tel && tel.pv && tel.pv.length ? tel.pv.slice(0, 6).map(m => `${'ABCDEF'[m.c]}${m.r + 1}:${m.n}`).join(' → ') : '—')))),
+
+      /* Center: board */
+      h('main', { class: 'lg:col-span-6 flex flex-col order-1 lg:order-2 h-full' },
+        h('div', { class: 'bg-[#0A0C0F] border border-slate-800 p-2 relative shadow-2xl' },
+          h('div', { class: 'grid grid-cols-[16px_1fr] grid-rows-[1fr_16px] gap-2' },
+            h('div', { class: 'grid grid-rows-6 items-center justify-items-center text-[10px] text-slate-600 font-mono' },
+              [1, 2, 3, 4, 5, 6].map(r => h('span', {}, r))),
+            h('div', { class: 'grid grid-cols-6 grid-rows-6 gap-1 aspect-square bg-slate-900/50 p-1 w-full max-w-[500px] mx-auto border border-slate-800' },
+              S.board.map((cell, i) => Cell(i, cell))),
+            h('div', {}),
+            h('div', { class: 'grid grid-cols-6 items-center justify-items-center text-[10px] text-slate-600 font-mono' },
+              COLS.map(c => h('span', {}, c))))),
+
+        S.message && h('div', { class: 'mt-6 p-3 bg-[#161922] border border-slate-800 text-blue-400 font-mono text-xs text-center tracking-widest x-msg' }, '> ', S.message),
+
+        h('div', { class: 'mt-4' }, EvalBar(S.evalScore))),
+
+      /* Right: Player 1 + session info + log */
+      h('aside', { class: 'lg:col-span-3 flex flex-col gap-4 order-3 lg:order-3' },
+        InventoryPanel(0, 'Player 01 / Red'),
+        h('div', { class: 'bg-[#161922] border border-slate-800 p-4 rounded-sm flex-1 hidden lg:block' },
+          h('h3', { class: 'text-[10px] uppercase tracking-widest text-slate-500 mb-4 border-b border-slate-800 pb-2' }, 'Session Info'),
+          h('div', { class: 'text-[10px] font-mono space-y-3 text-slate-500 mb-6' },
+            h('div', { class: 'flex justify-between items-center bg-[#0F1115] px-2 py-1.5 border border-slate-800/50' },
+              h('span', {}, 'MODE'), ' ', h('span', { class: 'text-slate-300 uppercase' }, S.config.mode)),
+            S.config.mode === 'ai' && h('div', { class: 'flex justify-between items-center bg-[#0F1115] px-2 py-1.5 border border-slate-800/50' },
+              h('span', {}, 'LEVEL'), ' ', h('span', { class: 'text-slate-300' }, `LV ${S.config.level}`)),
+            h('div', { class: 'flex justify-between items-center bg-[#0F1115] px-2 py-1.5 border border-slate-800/50' },
+              h('span', {}, 'TURN'), ' ', h('span', { class: S.turn === 0 ? 'text-red-400 font-bold' : 'text-white font-bold' }, S.turn === 0 ? 'RED' : 'BLACK'))),
+
+          h('h3', { class: 'text-[10px] uppercase tracking-widest text-slate-500 mb-2 border-b border-slate-800 pb-2' }, 'Log'),
+          h('div', { class: 'max-h-[200px] overflow-y-auto text-[10px] font-mono leading-relaxed pr-2' },
+            S.history.map((m, k) =>
+              h('div', { class: 'flex gap-2 text-slate-400 mb-1' },
+                h('i', { class: 'w-5 text-right not-italic text-slate-600' }, k + 1),
+                h('span', { class: m.p === 0 ? 'text-red-500' : 'text-white' }, '■'),
+                h('span', { class: 'text-slate-300' }, `${'ABCDEF'[m.cell % SZ]}${Math.floor(m.cell / SZ) + 1}:${m.n}`),
+                h('span', { class: 'ml-auto text-slate-600' }, m.flips.length ? `Flip ${m.flips.length}` : '—'))))))),
+
+    /* Result modal */
+    S.gameState === 'result' && ResultModal(redScore, blackScore));
+}
+
+function ResultModal(redScore, blackScore) {
+  return h('div', { class: 'fixed inset-0 flex items-center justify-center p-4 z-50 bg-[#0F1115]/80 x-res-bg' },
+    h('div', { class: 'bg-[#161922] border border-slate-700 p-8 rounded-sm shadow-2xl text-center max-w-md w-full x-res-card' },
+      h('div', { class: 'text-[10px] uppercase tracking-widest text-slate-500 mb-2 border-b border-slate-800 pb-2' }, 'Session Concluded'),
+      h('h2', { class: 'text-4xl font-light text-white mb-8 mt-6' },
+        redScore >= blackScore
+          ? h('span', { class: 'text-red-500 font-bold tracking-tighter' }, 'PLAYER 01')
+          : h('span', { class: 'text-slate-200 font-bold tracking-tighter' }, 'PLAYER 02'),
+        ' ',
+        h('br', {}),
+        h('span', { class: 'text-xl tracking-[0.2em] opacity-80' }, 'WINS')),
+      h('div', { class: 'grid grid-cols-2 gap-4 mb-8 font-mono' },
+        h('div', { class: 'bg-[#0F1115] border border-slate-800 p-4' },
+          h('div', { class: 'text-slate-500 text-[10px] uppercase mb-1' }, 'Red Score'),
+          h('div', { class: 'text-red-500 text-4xl' }, redScore)),
+        h('div', { class: 'bg-[#0F1115] border border-slate-800 p-4' },
+          h('div', { class: 'text-slate-500 text-[10px] uppercase mb-1' }, 'Black Score'),
+          h('div', { class: 'text-slate-200 text-4xl' }, blackScore))),
+      h('div', { class: 'flex flex-col gap-3' },
+        h('button', { class: 'px-6 py-4 bg-white text-slate-900 font-bold text-xs uppercase tracking-widest hover:bg-blue-400 transition-colors', onclick: () => newGame() }, 'Deploy New Session'),
+        h('button', { class: 'px-6 py-4 border border-slate-700 text-slate-400 text-xs uppercase tracking-widest hover:border-slate-500 transition-colors hover:text-white', onclick: () => toMenu() }, 'Return to Base'))));
+}
+
+function InventoryPanel(player, label) {
+  const isTurn = S.turn === player && S.gameState === 'playing' && !S.isBusy && !isAI();
+  return h('div', { class: `p-4 bg-[#111520] border border-slate-800 ${!isTurn ? 'opacity-50' : ''} transition-opacity` },
+    h('div', { class: 'flex justify-between items-center mb-3' },
+      h('span', { class: `text-[10px] uppercase tracking-widest px-2 py-1 text-white ${player === 0 ? 'bg-red-900 border border-red-500' : 'bg-slate-800 border border-slate-400'}` }, label),
+      S.turn === player && S.gameState === 'playing' && h('span', { class: 'text-[9px] text-blue-500 uppercase tracking-widest animate-pulse' }, '● TURN')),
+    h('div', { class: 'grid grid-cols-5 gap-1.5' },
+      [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => {
+        const count = S.inventory[player][n];
+        const isSel = S.selection === n && isTurn;
+        return h('button', {
+          disabled: !count || !isTurn,
+          onclick: () => set({ selection: n }),
+          class: `relative aspect-square flex items-center justify-center text-lg border transition-colors ${!count ? 'opacity-20 border-slate-800' : isSel ? (player === 0 ? 'border-red-500 text-red-500 bg-red-500/10' : 'border-white text-white bg-white/10') : 'border-slate-700 hover:border-slate-500 text-slate-300'}`,
+        },
+          h('span', { class: 'font-mono' }, n),
+          h('em', { class: 'absolute top-0 right-1 text-[9px] text-slate-500 not-italic' }, '×', count));
+      })));
+}
+
+// 盤面チップ (表: 赤 / 裏: 黒)。ry = rotateY の目標角で、変化時は CSS transition(ばね曲線)で反転する
+function chip(p, n, animate) {
+  const base = 'absolute inset-0 flex items-center justify-center';
+  return h('div', {
+    class: 'w-full h-full',
+    style: 'transform-style:preserve-3d' + (animate ? ';transition:transform var(--sp-flip-d,.55s) var(--sp-flip,ease-out)' : ''),
+    ry: p === 0 ? 0 : 180,
+  },
+    h('div', { class: `${base} bg-red-600 shadow-[0_0_15px_rgba(220,38,38,0.4)] text-white font-mono text-xl sm:text-2xl lg:text-3xl`, style: '-webkit-backface-visibility:hidden;backface-visibility:hidden' }, h('span', {}, n)),
+    h('div', { class: `${base} bg-slate-200 text-slate-900 shadow-[0_0_10px_rgba(203,213,225,0.3)] font-mono text-xl sm:text-2xl lg:text-3xl`, style: '-webkit-backface-visibility:hidden;backface-visibility:hidden;transform:rotateY(180deg)' }, h('span', {}, n)));
+}
+
+function Cell(index, cell) {
+  const isHint = S.hint && S.hint.cell === index;
+  const isLast = S.lastMove === index;
+  const willFlip = !cell && !S.isBusy && !isAI() && S.selection !== null && S.config.tapConfirm && S.armedCell === index && flipsFor(S.board, index, S.selection).length > 0;
+
+  return h('div', {
+    onclick: () => handleCellClick(index),
+    class: `relative flex items-center justify-center bg-white/5 border transition-all overflow-hidden ${cell ? 'border-white/10' : 'border-white/5 cursor-pointer hover:bg-blue-500/10 hover:border-blue-500/30'} ${isHint ? 'ring-2 ring-inset ring-blue-500' : ''} ${isLast ? 'ring-1 ring-inset ring-blue-400' : ''} ${S.armedCell === index ? 'bg-blue-500/20 border-blue-500' : ''} ${willFlip ? 'ring-2 ring-blue-500 z-10' : ''} ${S.wave.includes(index) ? 'x-wave' : ''}`,
+  },
+    !cell && h('div', { class: 'absolute w-1 h-1 bg-white/10' }),
+    cell && chip(cell.p, cell.n, true),
+    !cell && S.armedCell === index && S.selection !== null && h('div', { class: 'absolute inset-0 opacity-40 grayscale pointer-events-none' }, chip(S.turn === 0 ? 0 : 1, S.selection, false)));
+}
+
+function EvalBar(score) {
+  if (score === null) {
+    return h('div', { class: 'flex items-center gap-3 w-full bg-[#161922] p-2 border border-slate-800' },
+      h('span', { class: 'text-[10px] font-mono text-slate-500 uppercase flex-none' }, 'EVAL'),
+      h('div', { class: 'flex-1 h-2 bg-[#0A0D13] border border-slate-800 relative' }),
+      h('span', { class: 'text-[10px] font-mono text-slate-600 min-w-[60px] text-right' }, '—'));
+  }
+
+  let text = '', fillWidth = '0%', fillLeft = '50%', isNeg = false;
+  if (Math.abs(score) >= 30000) {
+    fillWidth = '50%';
+    fillLeft = score > 0 ? '50%' : '0%';
+    isNeg = score < 0;
+    text = (score > 0 ? 'RED ' : 'BLK ') + 'MATE';
+  } else {
+    const d = Math.max(-12, Math.min(12, score / 100));
+    const w = Math.abs(d) / 12 * 50;
+    fillWidth = `${w}%`;
+    fillLeft = d >= 0 ? '50%' : `${50 - w}%`;
+    isNeg = d < 0;
+    text = (d >= 0 ? 'R +' : 'B +') + Math.abs(d).toFixed(1);
+  }
+
+  return h('div', { class: 'flex items-center gap-3 w-full bg-[#161922] p-2 border border-slate-800' },
+    h('span', { class: 'text-[10px] font-mono text-slate-500 uppercase flex-none' }, 'EVAL'),
+    h('div', { class: 'flex-1 h-2 bg-[#0A0D13] border border-slate-800 relative' },
+      h('div', { class: `absolute top-0 bottom-0 transition-all duration-300 ${isNeg ? 'bg-slate-300' : 'bg-red-500'}`, style: `left:${fillLeft};width:${fillWidth}` }),
+      h('div', { class: 'absolute top-[-2px] bottom-[-2px] left-1/2 w-px bg-slate-600' })),
+    h('span', { class: 'text-[10px] font-mono text-slate-400 min-w-[60px] text-right' }, text));
+}
+
+function render() {
+  lastRenderedConfig = S.config;
+  renderTree(S.gameState === 'menu' ? MenuView() : GameView());
+}
+
+/* =============================================================================
+ * 7. ばね曲線  (元: motion の spring { stiffness: 260, damping: 20 } を CSS linear() に焼き込む)
+ * ========================================================================== */
+function spring({ stiffness, damping, mass = 1, restSpeed, restDelta, dist }) {
+  const wn = Math.sqrt(stiffness / mass);
+  const z = damping / (2 * Math.sqrt(stiffness * mass));
+  const wd = wn * Math.sqrt(1 - z * z);                         // 3種とも不足減衰
+  const x = t => 1 - Math.exp(-z * wn * t) * (Math.cos(wd * t) + (z * wn / wd) * Math.sin(wd * t));
+  const v = t => Math.exp(-z * wn * t) * (wn * wn / wd) * Math.sin(wd * t);
+  let T = 0.01;
+  for (; T < 5; T += 0.001) if (Math.abs((1 - x(T)) * dist) <= restDelta && Math.abs(v(T) * dist) <= restSpeed) break;
+  const n = Math.max(8, Math.ceil(T * 60)), pts = [];
+  for (let i = 0; i <= n; i++) pts.push(+(i === n ? 1 : x(T * i / n)).toFixed(4));
+  return { dur: `${+T.toFixed(3)}s`, ease: `linear(${pts.join(',')})` };
+}
+(function initSprings() {
+  const root = document.documentElement.style;
+  const ok = window.CSS && CSS.supports && CSS.supports('animation-timing-function', 'linear(0,1)');
+  const defs = {
+    flip:  { stiffness: 260, damping: 20, restSpeed: 2,  restDelta: 0.5,   dist: 180 },   // チップ反転 (rotateY 0↔180)
+    scale: { stiffness: 550, damping: 30, restSpeed: 10, restDelta: 0.005, dist: 0.05 },  // モーダル scale 0.95→1
+    y:     { stiffness: 500, damping: 25, restSpeed: 10, restDelta: 0.5,   dist: 10 },    // モーダル/メッセージ y ±10px
+  };
+  for (const k in defs) {
+    const s = spring(defs[k]);
+    root.setProperty(`--sp-${k}-d`, s.dur);
+    root.setProperty(`--sp-${k}`, ok ? s.ease : 'cubic-bezier(.3,1.3,.5,1)');
+  }
+})();
+
+/* =============================================================================
+ * 8. 起動
+ * ========================================================================== */
+flush();
+
+})();
+</script>
+</body>
+</html>
